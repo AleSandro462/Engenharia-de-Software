@@ -90,4 +90,36 @@ class Atendimento(Base):
 
      consulta = relationship("Consulta")
 
-    
+class Prescricao(Base):
+    __tablename__ = "prescricoes"
+
+    id = Column(Integer, primary_key=True, index=True)
+    atendimento_id = Column(Integer, ForeignKey("atendimentos.id"), nullable=False, index=True)
+    medicamento = Column(String(120), nullable=False)
+    dosagem = Column(String(80), nullable=False)
+    posologia = Column(String(160), nullable=False)
+    duracao = Column(String(80), nullable=True)
+    observacoes = Column(Text, nullable=True)
+    emitida_em = Column(DateTime, nullable=False, default=datetime.now)
+
+    atendimento = relationship("Atendimento")
+
+    @property
+    def animal_nome(self) -> str:
+        return self.atendimento.consulta.animal.nome
+
+    @property
+    def tutor_nome(self) -> str:
+        return self.atendimento.consulta.tutor.nome
+
+    @property
+    def veterinario_nome(self) -> str:
+        return self.atendimento.consulta.veterinario.nome
+
+    @property
+    def veterinario_crmv(self) -> str:
+        return self.atendimento.consulta.veterinario.crmv
+
+    @property
+    def diagnostico(self) -> str:
+        return self.atendimento.diagnostico

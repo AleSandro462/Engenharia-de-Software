@@ -33,18 +33,19 @@
       </thead>
       <tbody>
         @for (a of animais(); track a.id) {
-          <!-- LINHA PRINCIPAL DO ANIMAL -->
           <tr
             class="linha-animal"
             [class.aberta]="animalAbertoId() === a.id"
             (click)="toggleProntuario(a.id)"
           >
-            <td><strong>{{ a.nome}}  @if(a.especie ==="Gato" ) {
-                  🐱
-              
-            }@else{@if(a.especie ==="Cão"){🐶}
-            @else {🐾}}
-          </strong></td>
+            <td>
+              <strong>
+                {{ a.nome }}
+                @if (a.especie === 'Gato') { 🐱 }
+                @else if (a.especie === 'Cão') { 🐶 }
+                @else { 🐾 }
+              </strong>
+            </td>
             <td>{{ a.especie }}</td>
             <td>{{ a.raca || '—' }}</td>
             <td class="texto-suave">{{ a.tutor_nome }}</td>
@@ -53,7 +54,6 @@
             </td>
           </tr>
 
-          <!-- PAINEL DESLIZANTE LOGO ABAIXO DO ANIMAL -->
           <tr class="linha-detalhes">
             <td colspan="5" class="celula-detalhes">
               <div class="gaveta" [class.expandida]="animalAbertoId() === a.id">
@@ -74,7 +74,7 @@
                           <p class="estado-texto">Nenhum atendimento registrado para este paciente.</p>
                         } @else {
                           <div class="lista-atendimentos">
-                            @for (item of pront.atendimentos; track $index) {
+                            @for (item of pront.atendimentos; track item.atendimento_id) {
                               <div class="card-atendimento">
                                 <div class="card-atendimento-header">
                                   <div>
@@ -93,6 +93,89 @@
                                   }
                                   @if (item.observacoes) {
                                     <p><strong>Observações:</strong> {{ item.observacoes }}</p>
+                                  }
+                                </div>
+
+                                <!-- PRESCRIÇÕES VINCULADAS AO ATENDIMENTO (REQ 13) -->
+                                <div class="bloco-prescricoes">
+                                  <div class="bloco-prescricoes-topo">
+                                    <strong>💊 Prescrições do Atendimento</strong>
+                                    <div class="bloco-prescricoes-acoes">
+                                      @if (prescricoesDoAtendimento(item.atendimento_id).length > 0) {
+                                        <button
+                                          type="button"
+                                          class="btn-receita"
+                                          (click)="imprimirReceitaAtendimento(item.atendimento_id)"
+                                        >
+                                          🖨️ Imprimir Receita
+                                        </button>
+                                      }
+                                      @if (authService.ehVeterinario()) {
+                                        <button
+                                          type="button"
+                                          class="btn-nova-prescricao"
+                                          (click)="abrirFormPrescricao(item.atendimento_id)"
+                                        >
+                                          + Emitir Prescrição
+                                        </button>
+                                      }
+                                    </div>
+                                  </div>
+
+                                  @if (prescricoesDoAtendimento(item.atendimento_id).length > 0) {
+                                    <ul class="lista-receita-prontuario">
+                                      @for (p of prescricoesDoAtendimento(item.atendimento_id); track p.id) {
+                                        <li>
+                                          <strong>{{ p.medicamento }}</strong> — {{ p.dosagem }} |
+                                          <em>{{ p.posologia }}</em>
+                                          @if (p.duracao) { ({{ p.duracao }}) }
+                                          @if (p.observacoes) { — <small>{{ p.observacoes }}</small> }
+                                        </li>
+                                      }
+                                    </ul>
+                                  } @else {
+                                    <p class="sem-prescricao">Nenhuma prescrição emitida neste atendimento.</p>
+                                  }
+
+                                  @if (authService.ehVeterinario() && atendimentoFormPrescricaoId() === item.atendimento_id) {
+                                    <div class="form-prescricao-inline">
+                                      <input
+                                        type="text"
+                                        [(ngModel)]="novaPrescricao.medicamento"
+                                        placeholder="Medicamento *"
+                                      />
+                                      <input
+                                        type="text"
+                                        [(ngModel)]="novaPrescricao.dosagem"
+                                        placeholder="Dosagem *"
+                                      />
+                                      <input
+                                        type="text"
+                                        [(ngModel)]="novaPrescricao.posologia"
+                                        placeholder="Posologia *"
+                                      />
+                                      <input
+                                        type="text"
+                                        [(ngModel)]="novaPrescricao.duracao"
+                                        placeholder="Duração (opcional)"
+                                      />
+                                      <input
+                                        type="text"
+                                        [(ngModel)]="novaPrescricao.observacoes"
+                                        placeholder="Observações (opcional)"
+                                      />
+                                      <div class="form-prescricao-botoes">
+                                        <button type="button" (click)="fecharFormPrescricao()">Cancelar</button>
+                                        <button
+                                          type="button"
+                                          class="btn-primario"
+                                          (click)="salvarPrescricao(item.atendimento_id)"
+                                          [disabled]="salvandoPrescricao()"
+                                        >
+                                          {{ salvandoPrescricao() ? 'Emitindo...' : 'Salvar Prescrição' }}
+                                        </button>
+                                      </div>
+                                    </div>
                                   }
                                 </div>
                               </div>

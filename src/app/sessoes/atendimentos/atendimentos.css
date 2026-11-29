@@ -268,3 +268,67 @@
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+.prescricao-box {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 14px;
+  margin-top: 6px;
+}
+
+.prescricao-box h4 {
+  margin: 0 0 10px 0;
+  font-size: 14px;
+  color: #0f766e;
+}
+
+.prescricao-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.prescricao-grid input,
+.prescricao-linha-extra input {
+  padding: 8px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.prescricao-linha-extra {
+  display: flex;
+  gap: 8px;
+}
+
+.prescricao-linha-extra input {
+  flex: 1;
+}
+
+.prescricao-lista {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0 0 0;
+}
+
+.prescricao-lista li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 6px 10px;
+  margin-bottom: 6px;
+  font-size: 13px;
+}
+
+.btn-remover-item {
+  background: transparent;
+  border: none;
+  color: #dc2626;
+  cursor: pointer;
+  font-size: 12px;
+}
