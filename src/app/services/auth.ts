@@ -79,4 +79,9 @@ private readonly permissoes: Record<string, string[]> = {
     const perfil = this.usuarioLogado()?.perfil?.toLowerCase();
     return perfil !== 'veterinario';
   }
+
+  ehVeterinario(): boolean {
+    const perfil = this.usuarioLogado()?.perfil?.toLowerCase();
+    return perfil === 'veterinario';
+  }
 }

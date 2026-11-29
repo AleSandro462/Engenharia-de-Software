@@ -14,3 +14,84 @@ td {
 .erro {
   color: #b91c1c;
 }
+
+.bloco-prescricoes {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed #cbd5e1;
+}
+
+.bloco-prescricoes-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+
+.bloco-prescricoes-acoes {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-receita,
+.btn-nova-prescricao {
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  cursor: pointer;
+  border: 1px solid #0f766e;
+}
+
+.btn-receita {
+  background: #0f766e;
+  color: #ffffff;
+}
+
+.btn-nova-prescricao {
+  background: #ffffff;
+  color: #0f766e;
+}
+
+.lista-receita-prontuario {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+  color: #334155;
+}
+
+.lista-receita-prontuario li {
+  margin-bottom: 4px;
+}
+
+.sem-prescricao {
+  margin: 0;
+  font-size: 12px;
+  color: #64748b;
+  font-style: italic;
+}
+
+.form-prescricao-inline {
+  margin-top: 10px;
+  padding: 10px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.form-prescricao-inline input {
+  padding: 7px 9px;
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+  font-size: 13px;
+}
+
+.form-prescricao-botoes {
+  grid-column: span 2;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

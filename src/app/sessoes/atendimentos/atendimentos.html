@@ -14,61 +14,121 @@
   }
 
   @if (sucesso()) {
-    <div class="alerta alerta-sucesso">{{ sucesso() }}</div>
+    <div class="alerta alerta-sucesso" style="display: flex; justify-content: space-between; align-items: center;">
+      <span>{{ sucesso() }}</span>
+      @if (ultimaReceitaEmitida().length > 0) {
+        <button type="button" class="btn-primario btn-sm" (click)="imprimirUltimaReceita()">
+          🖨️ Imprimir Receita
+        </button>
+      }
+    </div>
   }
 
   <!-- PAINEL DE REGISTRO CLÍNICO (ABRE AO CLICAR EM ATENDER) -->
-  @if (consultaSelecionada(); as sel) {
-    <div class="card painel-atendimento">
-      <div class="painel-header">
-        <div>
-          <span class="badge badge-tipo">{{ sel.tipo }}</span>
-          <h3>Atendimento — {{ sel.animal_nome || 'Animal #' + sel.animal_id }}</h3>
-          <p class="meta-info">
-            Consulta #{{ sel.id }} • {{ sel.data | date:'dd/MM/yyyy' }} às {{ sel.hora_inicio.slice(0, 5) }}
-          </p>
+  @if (authService.ehVeterinario()) {
+    @if (consultaSelecionada(); as sel) {
+      <div class="card painel-atendimento">
+        <div class="painel-header">
+          <div>
+            <span class="badge badge-tipo">{{ sel.tipo }}</span>
+            <h3>Atendimento — {{ sel.animal_nome || 'Animal #' + sel.animal_id }}</h3>
+            <p class="meta-info">
+              Consulta #{{ sel.id }} • {{ sel.data | date:'dd/MM/yyyy' }} às {{ sel.hora_inicio.slice(0, 5) }}
+            </p>
+          </div>
+          <button type="button" class="btn-fechar" (click)="cancelarSelecao()" title="Fechar">✕</button>
         </div>
-        <button type="button" class="btn-fechar" (click)="cancelarSelecao()" title="Fechar">✕</button>
+
+        <div class="form-grid">
+          <div class="campo">
+            <label>Diagnóstico Clínico <span class="obrigatorio">*</span></label>
+            <textarea
+              rows="3"
+              [(ngModel)]="diagnostico"
+              placeholder="Descreva a avaliação, sintomas observados e diagnóstico..."
+            ></textarea>
+          </div>
+
+          <div class="campo">
+            <label>Procedimentos Realizados</label>
+            <textarea
+              rows="2"
+              [(ngModel)]="procedimentos"
+              placeholder="Ex: Aplicação de vacina, exame físico, curativo, coleta..."
+            ></textarea>
+          </div>
+
+          <div class="campo">
+            <label>Observações Clínicas</label>
+            <textarea
+              rows="2"
+              [(ngModel)]="observacoes"
+              placeholder="Observações gerais e retorno recomendado..."
+            ></textarea>
+          </div>
+
+          <!-- BLOCO REQ 13: EMITIR PRESCRIÇÃO -->
+          <div class="prescricao-box">
+            <h4>Prescrição Médica (Opcional)</h4>
+            <div class="prescricao-grid">
+              <input
+                type="text"
+                [(ngModel)]="medMedicamento"
+                placeholder="Medicamento * (Ex: Amoxicilina 250mg)"
+              />
+              <input
+                type="text"
+                [(ngModel)]="medDosagem"
+                placeholder="Dosagem * (Ex: 1 comprimido)"
+              />
+              <input
+                type="text"
+                [(ngModel)]="medPosologia"
+                placeholder="Posologia * (Ex: A cada 12h via oral)"
+              />
+              <input
+                type="text"
+                [(ngModel)]="medDuracao"
+                placeholder="Duração (Ex: 7 dias)"
+              />
+            </div>
+            <div class="prescricao-linha-extra">
+              <input
+                type="text"
+                [(ngModel)]="medObservacoes"
+                placeholder="Orientação específica ao tutor (Ex: Administrar após alimentação)"
+              />
+              <button type="button" class="btn-secundario btn-sm" (click)="adicionarMedicamento()">
+                + Adicionar na Receita
+              </button>
+            </div>
+
+            @if (itensPrescricao().length > 0) {
+              <ul class="prescricao-lista">
+                @for (item of itensPrescricao(); track $index) {
+                  <li>
+                    <span>
+                      <strong>{{ item.medicamento }}</strong> ({{ item.dosagem }}) — {{ item.posologia }}
+                      @if (item.duracao) { • {{ item.duracao }} }
+                    </span>
+                    <button type="button" class="btn-remover-item" (click)="removerMedicamento($index)">Remover</button>
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+        </div>
+
+        <div class="painel-acoes">
+          <button type="button" class="btn-secundario" (click)="cancelarSelecao()" [disabled]="salvando()">
+            Cancelar
+          </button>
+          <button type="button" class="btn-primario" (click)="confirmarRealizacao()" [disabled]="salvando()">
+            {{ salvando() ? 'Salvando...' : 'Confirmar Realização' }}
+          </button>
+        </div>
       </div>
-
-      <div class="form-grid">
-        <div class="campo">
-          <label>Diagnóstico Clínico <span class="obrigatorio">*</span></label>
-          <textarea
-            rows="3"
-            [(ngModel)]="diagnostico"
-            placeholder="Descreva a avaliação, sintomas observados e diagnóstico..."
-          ></textarea>
-        </div>
-
-        <div class="campo">
-          <label>Procedimentos Realizados</label>
-          <textarea
-            rows="2"
-            [(ngModel)]="procedimentos"
-            placeholder="Ex: Aplicação de vacina, exame físico, curativo, coleta..."
-          ></textarea>
-        </div>
-
-        <div class="campo">
-          <label>Observações e Prescrição</label>
-          <textarea
-            rows="2"
-            [(ngModel)]="observacoes"
-            placeholder="Medicamentos receitados, posologia e orientações ao tutor..."
-          ></textarea>
-        </div>
-      </div>
-
-      <div class="painel-acoes">
-        <button type="button" class="btn-secundario" (click)="cancelarSelecao()" [disabled]="salvando()">
-          Cancelar
-        </button>
-        <button type="button" class="btn-primario" (click)="confirmarRealizacao()" [disabled]="salvando()">
-          {{ salvando() ? 'Salvando...' : 'Confirmar Realização' }}
-        </button>
-      </div>
-    </div>
+    }
   }
 
   <!-- CARD DA TABELA DE FILA DE ESPERA -->
@@ -96,9 +156,13 @@
               <td><strong>{{ c.animal_nome || 'ID #' + c.animal_id }}</strong></td>
               <td class="texto-suave">{{ c.tutor_nome || 'ID #' + c.tutor_id }}</td>
               <td class="col-acao">
-                <button type="button" class="btn-primario btn-sm" (click)="iniciarAtendimento(c)">
-                  Atender
-                </button>
+                @if (authService.ehVeterinario()) {
+                  <button type="button" class="btn-primario btn-sm" (click)="iniciarAtendimento(c)">
+                    Atender
+                  </button>
+                } @else {
+                  <span class="texto-suave">Somente veterinário</span>
+                }
               </td>
             </tr>
           } @empty {
