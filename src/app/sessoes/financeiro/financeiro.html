@@ -1,1 +1,181 @@
-<p>financeiro works!</p>
+<div class="pagina-container">
+  <div class="topo">
+    <div>
+      <h2>Gestão Financeira e Pagamentos</h2>
+      <p class="subtitulo">Registre cobranças de consultas e procedimentos realizados</p>
+    </div>
+    <button type="button" class="btn-secundario" (click)="carregarDados()" [disabled]="carregando()">
+      {{ carregando() ? 'Atualizando...' : 'Atualizar' }}
+    </button>
+  </div>
+
+  @if (erro()) {
+    <div class="alerta alerta-erro">{{ erro() }}</div>
+  }
+
+  @if (sucesso()) {
+    <div class="alerta alerta-sucesso">{{ sucesso() }}</div>
+  }
+
+  <!-- FORMULÁRIO DE REGISTRO DE PAGAMENTO (REQ 14) -->
+  <div class="card form-card">
+    <h3>Registrar Pagamento</h3>
+
+    <form class="form-pagamento" (ngSubmit)="registrarPagamento()">
+      <div class="campo campo-largo">
+        <label>Consulta / Procedimento *</label>
+        <select name="consultaId" [(ngModel)]="consultaId" required>
+          <option [ngValue]="null">Selecione uma consulta ou procedimento...</option>
+          @for (c of consultasDisponiveis(); track c.id) {
+            <option [ngValue]="c.id">
+              #{{ c.id }} • {{ c.animal_nome }} (Tutor: {{ c.tutor_nome }}) — {{ c.tipo }} [{{ c.status }}]
+            </option>
+          }
+        </select>
+      </div>
+
+      <div class="campo">
+        <label>Valor (R$) *</label>
+        <input
+          type="number"
+          name="valor"
+          [(ngModel)]="valor"
+          min="0.01"
+          step="0.01"
+          placeholder="Ex: 150.00"
+          required
+        />
+      </div>
+
+      <div class="campo">
+        <label>Forma de Pagamento *</label>
+        <select name="formaPagamento" [(ngModel)]="formaPagamento">
+          @for (forma of formasPagamento; track forma) {
+            <option [value]="forma">{{ forma }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="campo">
+        <label>Situação *</label>
+        <select name="statusPagamento" [(ngModel)]="statusPagamento">
+          <option value="pago">Pago (Liquidado)</option>
+          <option value="pendente">Pendente</option>
+        </select>
+      </div>
+
+      <div class="campo campo-largo">
+        <label>Observações (opcional)</label>
+        <input
+          type="text"
+          name="observacoes"
+          [(ngModel)]="observacoes"
+          placeholder="Ex: Parcelado em 2x, desconto fidelidade..."
+        />
+      </div>
+
+      <div class="acoes-form">
+        <button
+          type="submit"
+          class="btn-primario"
+          [disabled]="salvando() || !consultaId || !valor || valor <= 0"
+        >
+          {{ salvando() ? 'Registrando...' : 'Registrar Pagamento' }}
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- LISTAGEM DE PAGAMENTOS -->
+  <div class="card tabela-card">
+    <div class="tabela-header-filtros">
+      <h3>Lançamentos Registrados</h3>
+      <div class="filtros-grupo">
+        <button
+          type="button"
+          class="btn-filtro"
+          [class.ativo]="filtroStatus() === 'todos'"
+          (click)="filtroStatus.set('todos')"
+        >
+          Todos ({{ pagamentos().length }})
+        </button>
+        <button
+          type="button"
+          class="btn-filtro"
+          [class.ativo]="filtroStatus() === 'pago'"
+          (click)="filtroStatus.set('pago')"
+        >
+          Pagos
+        </button>
+        <button
+          type="button"
+          class="btn-filtro"
+          [class.ativo]="filtroStatus() === 'pendente'"
+          (click)="filtroStatus.set('pendente')"
+        >
+          Pendentes
+        </button>
+      </div>
+    </div>
+
+    @if (carregando()) {
+      <div class="estado-vazio">Carregando lançamentos...</div>
+    } @else {
+      <table class="tabela-vetcare">
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Tutor / Paciente</th>
+            <th>Procedimento</th>
+            <th>Forma</th>
+            <th>Valor</th>
+            <th>Status</th>
+            <th class="col-acao">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of pagamentosFiltrados(); track p.id) {
+            <tr>
+              <td>{{ p.registrado_em | date:'dd/MM/yyyy HH:mm' }}</td>
+              <td>
+                <strong>{{ p.tutor_nome }}</strong><br />
+                <small class="texto-suave">{{ p.animal_nome }}</small>
+              </td>
+              <td>{{ p.tipo_atendimento }}</td>
+              <td>{{ p.forma_pagamento }}</td>
+              <td><strong>{{ p.valor | currency:'BRL' }}</strong></td>
+              <td>
+                <span
+                  class="badge"
+                  [class.badge-pago]="p.status === 'pago'"
+                  [class.badge-pendente]="p.status === 'pendente'"
+                >
+                  {{ p.status === 'pago' ? 'Pago' : 'Pendente' }}
+                </span>
+              </td>
+              <td class="col-acao acoes-linha">
+                @if (p.status === 'pendente') {
+                  <button type="button" class="btn-quitar" (click)="quitar(p)">
+                    Confirmar Pago
+                  </button>
+                }
+                <button type="button" class="btn-recibo" (click)="imprimirRecibo(p)">
+                  🖨️ Recibo
+                </button>
+                <button type="button" class="btn-excluir" (click)="excluir(p)">
+                  Excluir
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="7" class="estado-vazio">
+                Nenhum pagamento registrado para o filtro selecionado.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</div>

@@ -1,5 +1,5 @@
 from datetime import datetime
-from sqlalchemy import Column, Integer, String, Date, Time, Text, ForeignKey, DateTime
+from sqlalchemy import Column, Integer, String, Date, Time, Text, ForeignKey, DateTime, Float
 from sqlalchemy.orm import relationship
 from app.database import Base
 
@@ -78,6 +78,7 @@ class Consulta(Base):
     @property
     def tutor_nome(self) -> str:
             return self.tutor.nome
+
 class Atendimento(Base):
      __tablename__ = "atendimentos"
 
@@ -123,3 +124,37 @@ class Prescricao(Base):
     @property
     def diagnostico(self) -> str:
         return self.atendimento.diagnostico
+
+
+class Pagamento(Base):
+    __tablename__ = "pagamentos"
+
+    id = Column(Integer, primary_key=True, index=True)
+    consulta_id = Column(Integer, ForeignKey("consultas.id"), unique=True, nullable=False, index=True)
+    valor = Column(Float, nullable=False)
+    forma_pagamento = Column(String(40), nullable=False)
+    status = Column(String(20), nullable=False, default="pago")
+    observacoes = Column(Text, nullable=True)
+    registrado_em = Column(DateTime, nullable=False, default=datetime.now)
+
+    consulta = relationship("Consulta")
+
+    @property
+    def animal_nome(self) -> str:
+        return self.consulta.animal.nome
+
+    @property
+    def tutor_nome(self) -> str:
+        return self.consulta.tutor.nome
+
+    @property
+    def veterinario_nome(self) -> str:
+        return self.consulta.veterinario.nome
+
+    @property
+    def tipo_atendimento(self) -> str:
+        return self.consulta.tipo
+
+    @property
+    def data_consulta(self):
+        return self.consulta.data

@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.database import engine, Base
 from app import models
-from app.routers import consultas, tutores, usuarios, veterinarios, atendimentos, prontuarios, prescricoes
+from app.routers import consultas, tutores, usuarios, veterinarios, atendimentos, prontuarios, prescricoes, pagamentos
 
 Base.metadata.create_all(bind=engine)
 
@@ -30,6 +30,7 @@ app.include_router(veterinarios.router)
 app.include_router(atendimentos.router)
 app.include_router(prontuarios.router)
 app.include_router(prescricoes.router)
+app.include_router(pagamentos.router)
 @app.get("/")
 def home():
     return {"mensagem": "Vetcare API no ar"}
