@@ -127,7 +127,7 @@ O sistema abre em `http://localhost:4200`.
 
 ## Requisitos funcionais
 
-Levantamento feito a partir do código em 01/12/2026: **15 concluídos, 1 parcial e 1 pendente** de 17 (os REQ 12 e 17 foram implementados depois, ainda sem teste em execução).
+Levantamento feito a partir do código em 01/12/2026: **15 concluídos, 1 parcial e 1 pendente** de 17. Os testes do front-end (`npm test`) passam por completo.
 
 | REQ | Requisito | Prioridade | Situação | O que falta |
 |---|---|---|---|---|

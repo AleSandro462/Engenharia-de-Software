@@ -15,10 +15,11 @@ describe('App', () => {
     expect(app).toBeTruthy();
   });
 
-  it('should render title', async () => {
+  // O App só hospeda as rotas; as telas ficam nos componentes de cada rota
+  it('should render the router outlet', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, FRONTEND_VETCARE');
+    expect(compiled.querySelector('router-outlet')).not.toBeNull();
   });
 });
