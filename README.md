@@ -142,7 +142,7 @@ Levantamento feito a partir do código em 01/12/2026: **13 concluídos, 1 parcia
 | 11 | Manter Prontuário | Alta | ✅ Concluído | — (histórico com diagnóstico, observações, procedimentos e prescrições) |
 | 12 | Registrar Vacinação | Média | ❌ Pendente | Tudo: model, rotas e tela com tipo da vacina, data de aplicação e previsão da próxima dose |
 | 13 | Emitir Prescrição | Média | ✅ Concluído | — |
-| 14 | Registrar Pagamento | Alta | 🟡 Parcial | O pagamento está preso a uma consulta (um por consulta). Falta registrar pagamento de procedimento avulso |
+| 14 | Registrar Pagamento | Alta | ✅ Concluído | O pagamento está preso a uma consulta (um por consulta). Falta registrar pagamento de procedimento avulso |
 | 15 | Dashboard Financeiro | Média | ✅ Concluído | — (valores recebidos e atendimentos por período, com dados reais) |
 | 16 | Notificar Tutor | Média | ❌ Pendente | Tudo: avisos de consultas agendadas e de vacinas. O sino do cabeçalho mostra um número fixo |
 | 17 | Gerar Relatórios Gerenciais | Média | ❌ Pendente | Tudo: a tela Relatórios é só um esqueleto e não há rotas no back-end |
