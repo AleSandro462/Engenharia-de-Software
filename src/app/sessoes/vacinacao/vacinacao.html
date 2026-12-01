@@ -1,0 +1,120 @@
+<div class="pagina-container">
+  <div class="topo">
+    <div>
+      <h2>Vacinação</h2>
+      <p class="subtitulo">Registre as vacinas aplicadas e acompanhe a previsão da próxima dose</p>
+    </div>
+    <button type="button" class="btn-secundario" (click)="carregar()" [disabled]="carregando()">
+      {{ carregando() ? 'Atualizando...' : 'Atualizar' }}
+    </button>
+  </div>
+
+  @if (erro()) {
+    <div class="alerta alerta-erro">{{ erro() }}</div>
+  }
+  @if (sucesso()) {
+    <div class="alerta alerta-sucesso">{{ sucesso() }}</div>
+  }
+
+  <!-- REGISTRO DE VACINA (REQ 12) -->
+  <div class="card">
+    <h3>Registrar Vacina</h3>
+    <form class="form-vacina" (ngSubmit)="registrar()">
+      <div class="campo campo-largo">
+        <label for="animal">Animal *</label>
+        <select id="animal" name="animalId" [(ngModel)]="animalId" required>
+          <option [ngValue]="null">Selecione o animal...</option>
+          @for (a of animais(); track a.id) {
+            <option [ngValue]="a.id">{{ a.rotulo }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="campo">
+        <label for="tipo">Tipo da vacina *</label>
+        <input id="tipo" name="tipo" list="sugestoes-vacina" [(ngModel)]="tipo" maxlength="100"
+               placeholder="Ex: Antirrábica" required />
+        <datalist id="sugestoes-vacina">
+          @for (s of sugestoes; track s) {
+            <option [value]="s"></option>
+          }
+        </datalist>
+      </div>
+
+      <div class="campo">
+        <label for="aplicacao">Data de aplicação *</label>
+        <input id="aplicacao" type="date" name="dataAplicacao" [(ngModel)]="dataAplicacao" [max]="hoje()" required />
+      </div>
+
+      <div class="campo">
+        <label for="proxima">Próxima dose (previsão)</label>
+        <input id="proxima" type="date" name="dataProximaDose" [(ngModel)]="dataProximaDose" [min]="minProximaDose()" />
+      </div>
+
+      <div class="campo campo-largo">
+        <label for="obs">Observações (opcional)</label>
+        <input id="obs" name="observacoes" [(ngModel)]="observacoes" placeholder="Ex: lote, reação, reforço anual..." />
+      </div>
+
+      <div class="acoes-form">
+        <button type="submit" class="btn-primario" [disabled]="salvando() || !animalId || !tipo.trim()">
+          {{ salvando() ? 'Registrando...' : 'Registrar Vacina' }}
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- HISTÓRICO -->
+  <div class="card">
+    <div class="tabela-header">
+      <h3>Vacinas Registradas ({{ vacinasFiltradas().length }})</h3>
+      <select class="filtro-animal" [ngModel]="filtroAnimalId()" (ngModelChange)="filtroAnimalId.set($event)" name="filtroAnimal">
+        <option [ngValue]="null">Todos os animais</option>
+        @for (a of animais(); track a.id) {
+          <option [ngValue]="a.id">{{ a.rotulo }}</option>
+        }
+      </select>
+    </div>
+
+    @if (carregando()) {
+      <div class="estado-vazio">Carregando vacinas...</div>
+    } @else {
+      <table class="tabela-vetcare">
+        <thead>
+          <tr>
+            <th>Animal / Tutor</th>
+            <th>Vacina</th>
+            <th>Aplicação</th>
+            <th>Próxima dose</th>
+            <th>Situação</th>
+            <th class="col-acao"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (v of vacinasFiltradas(); track v.id) {
+            <tr>
+              <td>
+                <strong>{{ v.animal_nome }}</strong> <small class="texto-suave">({{ v.animal_especie }})</small><br />
+                <small class="texto-suave">{{ v.tutor_nome }}</small>
+              </td>
+              <td>
+                {{ v.tipo }}
+                @if (v.observacoes) {
+                  <br /><small class="texto-suave">{{ v.observacoes }}</small>
+                }
+              </td>
+              <td>{{ v.data_aplicacao | date: 'dd/MM/yyyy' }}</td>
+              <td>{{ v.data_proxima_dose ? (v.data_proxima_dose | date: 'dd/MM/yyyy') : '-' }}</td>
+              <td><span [class]="'badge badge-' + situacao(v)">{{ rotuloSituacao(v) }}</span></td>
+              <td class="col-acao">
+                <button type="button" class="btn-excluir" (click)="excluir(v)">Excluir</button>
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="6" class="estado-vazio">Nenhuma vacina registrada.</td></tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</div>

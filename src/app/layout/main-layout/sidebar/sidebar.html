@@ -49,10 +49,24 @@
       </a>
     }
 
+    @if (authService.podeAcessar('vacinacao')) {
+      <a routerLink="/vacinacao" routerLinkActive="active" class="menu-item">
+        <span class="icon">💉</span>
+        <span>Vacinação</span>
+      </a>
+    }
+
     @if (authService.podeAcessar('financeiro')) {
       <a routerLink="/financeiro" routerLinkActive="active" class="menu-item">
         <span class="icon">💰</span>
         <span>Financeiro</span>
+      </a>
+    }
+
+    @if (authService.podeAcessar('relatorios')) {
+      <a routerLink="/relatorios" routerLinkActive="active" class="menu-item">
+        <span class="icon">📊</span>
+        <span>Relatórios</span>
       </a>
     }
 

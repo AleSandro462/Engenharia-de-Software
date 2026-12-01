@@ -92,22 +92,36 @@ describe('Agenda', () => {
 
   it('horários: marca como ocupado o horário já agendado do veterinário', () => {
     const existente = component.consultas().find((c) => c.status === 'confirmada')!;
-    component.abrirNovo();
-    component.setCampo('veterinario_id', existente.veterinario_id);
-    component.setCampo('data', existente.data);
-    expect(component.grupos().length).toBe(1);
-    const slot = component.grupos()[0].slots.find((s) => s.hora === existente.hora_inicio.slice(0, 5))!;
-    expect(slot.livre).toBe(false);
-    expect(slot.motivo).toContain('Ocupado');
+    // Relógio no início do dia da consulta: senão, dependendo do dia e da hora
+    // em que o teste roda, o horário aparece como "já passou" e não como ocupado
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(`${existente.data}T00:00:00`));
+    try {
+      component.abrirNovo();
+      component.setCampo('veterinario_id', existente.veterinario_id);
+      component.setCampo('data', existente.data);
+      expect(component.grupos().length).toBe(1);
+      const slot = component.grupos()[0].slots.find((s) => s.hora === existente.hora_inicio.slice(0, 5))!;
+      expect(slot.livre).toBe(false);
+      expect(slot.motivo).toContain('Ocupado');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('horários: horário de consulta cancelada volta a ficar livre', () => {
     const cancelada = component.consultas().find((c) => c.status === 'cancelada')!;
-    component.abrirNovo();
-    component.setCampo('veterinario_id', cancelada.veterinario_id);
-    component.setCampo('data', cancelada.data);
-    const slot = component.grupos()[0].slots.find((s) => s.hora === cancelada.hora_inicio.slice(0, 5))!;
-    expect(slot.motivo).not.toContain('Ocupado');
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(`${cancelada.data}T00:00:00`));
+    try {
+      component.abrirNovo();
+      component.setCampo('veterinario_id', cancelada.veterinario_id);
+      component.setCampo('data', cancelada.data);
+      const slot = component.grupos()[0].slots.find((s) => s.hora === cancelada.hora_inicio.slice(0, 5))!;
+      expect(slot.livre).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('horários: só com a data, lista todos os veterinários', () => {
