@@ -1,97 +1,267 @@
 <div class="dashboard-container">
-  <!-- Cabeçalho do Dashboard -->
+  <!-- Cabeçalho Principal -->
   <header class="dashboard-header">
     <div class="title-area">
       <div class="title-row">
-        <h1>Visão Geral</h1>
-        <span class="badge-live">• TEMPO REAL</span>
+        <h1>Dashboard Financeiro</h1>
+        <span class="badge-live">• CONSOLIDADO</span>
       </div>
-      <p class="subtitle">Acompanhamento operacional da clínica</p>
+      <p class="subtitle">Valores recebidos, atendimentos realizados e indicadores por período</p>
     </div>
 
-    <div class="header-actions">
-      <button class="btn-outline">📅 Hoje • 24 Out 2024</button>
-      <button class="btn-outline">👤 Check-in rápido</button>
-      <button class="btn-outline">📥 Exportar</button>
+    <div class="filtro-periodo-bar">
+      <button
+        type="button"
+        class="btn-outline"
+        [class.btn-ativo]="atalhoAtivo() === 'hoje'"
+        (click)="aplicarHoje()"
+      >
+        Hoje
+      </button>
+      <button
+        type="button"
+        class="btn-outline"
+        [class.btn-ativo]="atalhoAtivo() === 'mes'"
+        (click)="aplicarEsteMes()"
+      >
+        Este Mês
+      </button>
+      <button
+        type="button"
+        class="btn-outline"
+        [class.btn-ativo]="atalhoAtivo() === 'tudo'"
+        (click)="aplicarTodoPeriodo()"
+      >
+        Todo o Período
+      </button>
 
+      <div class="datas-inputs">
+        <input
+          type="date"
+          [(ngModel)]="dataInicio"
+          (change)="aoAlterarDataManual()"
+          title="Data inicial"
+        />
+        <span>até</span>
+        <input
+          type="date"
+          [(ngModel)]="dataFim"
+          (change)="aoAlterarDataManual()"
+          title="Data final"
+        />
+      </div>
+
+      <a routerLink="/financeiro" class="btn-primario-link">+ Novo Pagamento</a>
     </div>
   </header>
 
-  <!-- Grid com os 4 Cards de Indicadores -->
-  <section class="metrics-grid">
-    <!-- Card 1 -->
-    <div class="metric-card">
-      <div class="card-header">
-        <span>CONSULTAS HOJE</span>
-        <span class="icon-box icon-green">📅</span>
-      </div>
-      <div class="card-value">{{ metricsExample.consultasHoje }}</div>
-      <div class="card-footer green-text">
-        <span class="badge-growth">↗ +12%</span> vs ontem
-      </div>
-      <small class="card-subtext">{{ metricsExample.consultasRestantes }} restantes no período da tarde</small>
-    </div>
+  @if (erroFinanceiro()) {
+    <div class="alerta-dashboard-erro">{{ erroFinanceiro() }}</div>
+  }
 
-    <!-- Card 2 -->
-    <div class="metric-card">
-      <div class="card-header">
-        <span>ATENDIMENTOS CONCLUÍDOS</span>
-        <span class="icon-box icon-teal">✓</span>
+  @if (dadosFinanceiros(); as fin) {
+    <!-- 4 Cards de Indicadores Reais -->
+    <section class="metrics-grid">
+      <div class="metric-card">
+        <div class="card-header">
+          <span>VALORES RECEBIDOS</span>
+          <span class="icon-box icon-green">💰</span>
+        </div>
+        <div class="card-value">{{ fin.total_recebido | currency:'BRL' }}</div>
+        <div class="card-footer green-text">
+          <span class="badge-growth">{{ fin.qtd_pagamentos_pagos }} pagamento(s)</span> quitado(s)
+        </div>
+        <small class="card-subtext">Ticket médio: {{ fin.ticket_medio | currency:'BRL' }}</small>
       </div>
-      <div class="card-value">
-        {{ metricsExample.atendimentosConcluidos }} <span class="sub-value">/ {{ metricsExample.consultasHoje }}</span>
-      </div>
-      <div class="progress-bar">
-        <div class="progress-fill" style="width: 50%;"></div>
-      </div>
-      <small class="card-subtext">50% concluído • Média 26 min/cons.</small>
-    </div>
 
-    <!-- Card 3 -->
-    <div class="metric-card">
-      <div class="card-header">
-        <span>PRÓXIMAS CONSULTAS</span>
-        <span class="icon-box icon-blue">🕒</span>
+      <div class="metric-card">
+        <div class="card-header">
+          <span>ATENDIMENTOS REALIZADOS</span>
+          <span class="icon-box icon-teal">🩺</span>
+        </div>
+        <div class="card-value">
+          {{ fin.qtd_atendimentos_realizados }}
+          <span class="sub-value">/ {{ fin.qtd_consultas_periodo }}</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" [style.width.%]="percentualConclusaoPeriodo()"></div>
+        </div>
+        <small class="card-subtext">
+          {{ percentualConclusaoPeriodo() }}% das consultas do período atendidas
+        </small>
       </div>
-      <div class="card-value">{{ metricsExample.proximasConsultas }}</div>
-      <div class="card-tag tag-blue">● Próxima em 15 min</div>
-      <small class="card-subtext">{{ metricsExample.proximaDetalhe }}</small>
-    </div>
 
-    <!-- Card 4 -->
-    <div class="metric-card">
-      <div class="card-header">
-        <span>RECEITA DO DIA</span>
-        <span class="icon-box icon-green">💵</span>
+      <div class="metric-card">
+        <div class="card-header">
+          <span>A RECEBER (PENDENTE)</span>
+          <span class="icon-box icon-blue">⏳</span>
+        </div>
+        <div class="card-value">{{ fin.total_pendente | currency:'BRL' }}</div>
+        <div class="card-tag tag-blue">
+          ● {{ fin.qtd_pagamentos_pendentes }} lançamento(s) pendente(s)
+        </div>
+        <small class="card-subtext">
+          Previsão total: {{ (fin.total_recebido + fin.total_pendente) | currency:'BRL' }}
+        </small>
       </div>
-      <div class="card-value">
-        R$ {{ metricsExample.receitaDia.toLocaleString('pt-BR', { minimumFractionDigits: 2 }) }}
-      </div>
-      <div class="card-footer green-text">
-        <span class="badge-growth">↗ {{ metricsExample.metaDiaria }}</span> meta diária
-      </div>
-      <small class="card-subtext">R$ 4.200 proced. • R$ 2.640 prod.</small>
-    </div>
-  </section>
 
-  <!-- Área Principal (Tabela e Widgets) -->
-  <div class="dashboard-body">
-    <div class="main-column">
-      <table>
+      <div class="metric-card">
+        <div class="card-header">
+          <span>CONSULTAS NO PERÍODO</span>
+          <span class="icon-box icon-green">📅</span>
+        </div>
+        <div class="card-value">{{ fin.qtd_consultas_periodo }}</div>
+        <div class="card-footer green-text">
+          <span class="badge-growth">{{ fin.qtd_consultas_aguardando }} aguardando</span>
+        </div>
+        <small class="card-subtext">Agendamentos ativos no intervalo</small>
+      </div>
+    </section>
+
+    <!-- Seção com os 2 Gráficos -->
+    <section class="graficos-grid">
+      <!-- GRÁFICO 1: Evolução Diária (Colunas) -->
+      <div class="bloco-card">
+        <div class="bloco-header">
+          <div>
+            <h3>Receita e Atendimentos por Dia</h3>
+            <p class="widget-sub">Faturamento quitado (R$) e atendimentos realizados diariamente</p>
+          </div>
+        </div>
+
+        @if (barrasEvolucao().length > 0) {
+          <div class="bar-chart-area">
+            @for (dia of barrasEvolucao(); track dia.data) {
+              <div class="bar-coluna">
+                <span class="bar-valor">{{ dia.valor_recebido | currency:'BRL':'symbol':'1.0-0' }}</span>
+                <div class="bar-trilha">
+                  <div
+                    class="bar-preenchimento"
+                    [style.height.%]="dia.alturaPercentual"
+                    [title]="(dia.data | date:'dd/MM/yyyy') + ': ' + (dia.valor_recebido | currency:'BRL') + ' • ' + dia.qtd_atendimentos + ' atend.'"
+                  ></div>
+                </div>
+                <span class="bar-atendimentos">{{ dia.qtd_atendimentos }} atend.</span>
+                <span class="bar-data">{{ dia.data | date:'dd/MM' }}</span>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="grafico-vazio">
+            Sem movimentações ou atendimentos no intervalo selecionado para plotar o gráfico.
+          </div>
+        }
+      </div>
+
+      <!-- GRÁFICO 2: Rosca (Donut SVG) por Forma de Pagamento -->
+      <div class="bloco-card">
+        <h3>Distribuição por Forma de Pagamento</h3>
+        <p class="widget-sub">Participação percentual na receita recebida</p>
+
+        <div class="donut-container">
+          <div class="donut-svg-wrapper">
+            <svg viewBox="0 0 140 140" class="donut-svg">
+              <!-- Trilho de fundo -->
+              <circle
+                cx="70"
+                cy="70"
+                r="52"
+                fill="transparent"
+                stroke="#e2e8f0"
+                stroke-width="18"
+              />
+              @if (fin.total_recebido > 0) {
+                @for (seg of segmentosRosca(); track seg.forma_pagamento) {
+                  @if (seg.percentual > 0) {
+                    <circle
+                      cx="70"
+                      cy="70"
+                      r="52"
+                      fill="transparent"
+                      [attr.stroke]="seg.cor"
+                      stroke-width="18"
+                      [attr.stroke-dasharray]="seg.dashArray"
+                      [attr.stroke-dashoffset]="seg.dashOffset"
+                      transform="rotate(-90 70 70)"
+                    />
+                  }
+                }
+              }
+            </svg>
+            <div class="donut-centro">
+              <small>Recebido</small>
+              <strong>{{ fin.total_recebido | currency:'BRL':'symbol':'1.0-0' }}</strong>
+            </div>
+          </div>
+
+          <div class="donut-legenda">
+            @for (seg of segmentosRosca(); track seg.forma_pagamento) {
+              <div class="legenda-item">
+                <div class="legenda-esq">
+                  <span class="legenda-cor" [style.background]="seg.cor"></span>
+                  <span>{{ seg.forma_pagamento }} ({{ seg.quantidade }})</span>
+                </div>
+                <div class="legenda-dir">
+                  <strong>{{ seg.total | currency:'BRL' }}</strong>
+                  <small>{{ seg.percentual }}%</small>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tabela de Movimentações Financeiras do Período -->
+    <section class="bloco-card tabela-section">
+      <div class="bloco-header">
+        <h3>Últimas Movimentações Financeiras do Período</h3>
+        <a routerLink="/financeiro" class="link-ver-todos">Ver todos os lançamentos →</a>
+      </div>
+
+      <table class="tabela-dashboard">
         <thead>
           <tr>
-           <th>Horário</th>
-           <th>Paciente</th>
-           <th>Tutor</th>
-           <th>Veterinário</th>
+            <th>Data</th>
+            <th>Paciente / Tutor</th>
+            <th>Procedimento</th>
+            <th>Forma</th>
+            <th>Valor</th>
+            <th>Status</th>
           </tr>
         </thead>
-          
-
+        <tbody>
+          @for (p of fin.ultimos_pagamentos; track p.id) {
+            <tr>
+              <td>{{ p.registrado_em | date:'dd/MM/yyyy HH:mm' }}</td>
+              <td>
+                <strong>{{ p.animal_nome }}</strong><br />
+                <small class="texto-suave">{{ p.tutor_nome }}</small>
+              </td>
+              <td>{{ p.tipo_atendimento }}</td>
+              <td>{{ p.forma_pagamento }}</td>
+              <td><strong>{{ p.valor | currency:'BRL' }}</strong></td>
+              <td>
+                <span
+                  class="status-pill"
+                  [class.pill-pago]="p.status === 'pago'"
+                  [class.pill-pendente]="p.status === 'pendente'"
+                >
+                  {{ p.status === 'pago' ? 'Pago' : 'Pendente' }}
+                </span>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="tabela-vazia">
+                Nenhum pagamento registrado no período selecionado.
+              </td>
+            </tr>
+          }
+        </tbody>
       </table>
-    </div>
-    <div class="side-column">
-      <!-- Próximo passo: Widgets Laterais -->
-    </div>
-  </div>
+    </section>
+  } @else if (carregandoFinanceiro()) {
+    <p class="carregando-texto">Carregando indicadores financeiros...</p>
+  }
 </div>
