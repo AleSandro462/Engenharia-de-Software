@@ -14,6 +14,7 @@ import { Usuarios } from './sessoes/usuarios/usuarios';
 import { Veterinarios } from './sessoes/veterinarios/veterinarios';
 import { Vacinacao } from './sessoes/vacinacao/vacinacao';
 import { RecuperarSenha } from './pages/recuperar-senha/recuperar-senha';
+import { Notificacoes } from './sessoes/notificacoes/notificacoes';
 import { RedefinirSenha } from './pages/redefinir-senha/redefinir-senha';
 
 export const routes: Routes = [
@@ -39,7 +40,7 @@ export const routes: Routes = [
       { path: 'relatorios',   component: Relatorios,   canActivate: [perfilGuard('relatorios')] },
       { path: 'usuarios',     component: Usuarios,     canActivate: [perfilGuard('usuarios')] },
       { path: 'veterinarios', component: Veterinarios, canActivate: [perfilGuard('veterinarios')] },
-      
+      { path: 'notificacoes', component: Notificacoes, canActivate: [perfilGuard('notificacoes')] },
     ],
   },
 

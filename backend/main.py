@@ -3,7 +3,9 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.database import engine, Base, SessionLocal
 from app import models
-from app.routers import consultas, tutores, usuarios, veterinarios, atendimentos, prontuarios, prescricoes, pagamentos, vacinas, relatorios
+
+from app.routers import consultas, tutores, usuarios, veterinarios, atendimentos, prontuarios, prescricoes, pagamentos, vacinas, relatorios, notificacoes
+
 from app.routers.usuarios import gerar_hash
 from app.seguranca import permitir
 
@@ -66,7 +68,8 @@ app.include_router(pagamentos.router, dependencies=[Depends(permitir(leitura=(AD
 app.include_router(vacinas.router, dependencies=[Depends(permitir())])
 # Relatórios gerenciais (REQ 17) trazem dados financeiros: só administrador e recepcionista
 app.include_router(relatorios.router, dependencies=[Depends(permitir(leitura=(ADMIN, RECEPCAO), escrita=(ADMIN, RECEPCAO)))])
-
+# Notificações ao tutor (REQ 16)
+app.include_router(notificacoes.router, dependencies=[Depends(permitir())])
 
 @app.get("/")
 def home():
