@@ -31,3 +31,9 @@ class UsuarioResponse(BaseModel):
     email: EmailStr
     perfil: str
     model_config = ConfigDict(from_attributes=True)
+
+
+class LoginResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    usuario: UsuarioResponse

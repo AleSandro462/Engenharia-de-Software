@@ -1,7 +1,7 @@
 import { Component, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth';
 
 @Component({
@@ -19,7 +19,11 @@ export class LoginComponent {
   email = '';
   senha = '';
   
-  erroMensagem = '';
+  // Vindo do interceptor (REQ 02) quando o token venceu ou ficou inválido
+  erroMensagem =
+    inject(ActivatedRoute).snapshot.queryParamMap.get('sessao') === 'expirada'
+      ? 'Sua sessão expirou. Entre novamente.'
+      : '';
   carregando = false;
 
   onSubmit() {

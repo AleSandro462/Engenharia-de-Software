@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../../services/auth';
 
 @Component({
@@ -10,4 +10,10 @@ import { AuthService } from '../../../services/auth';
 })
 export class Sidebar {
   authService = inject(AuthService);
+  private router = inject(Router);
+
+  sair() {
+    this.authService.logout();
+    this.router.navigate(['/login']);
+  }
 }
