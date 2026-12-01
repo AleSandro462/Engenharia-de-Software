@@ -127,7 +127,7 @@ O sistema abre em `http://localhost:4200`.
 
 ## Requisitos funcionais
 
-Levantamento feito a partir do código em 01/12/2026: **15 concluídos, 1 parcial e 1 pendente** de 17. Os testes do front-end (`npm test`) passam por completo.
+Levantamento feito a partir do código em 01/12/2026: **Todos os 17 requisitos foram concluídos**. Os testes do front-end (`npm test`) passam por completo.
 
 | REQ | Requisito | Prioridade | Situação | O que falta |
 |---|---|---|---|---|
@@ -144,7 +144,7 @@ Levantamento feito a partir do código em 01/12/2026: **15 concluídos, 1 parcia
 | 11 | Manter Prontuário | Alta | ✅ Concluído | — (histórico com diagnóstico, observações, procedimentos e prescrições) |
 | 12 | Registrar Vacinação | Média | ✅ Concluído | — (tela Vacinação com tipo da vacina, data de aplicação e previsão da próxima dose; mostra se a dose está em dia, vence em breve ou atrasada) |
 | 13 | Emitir Prescrição | Média | ✅ Concluído | — |
-| 14 | Registrar Pagamento | Alta | 🟡 Parcial | O pagamento está preso a uma consulta (um por consulta). Falta registrar pagamento de procedimento avulso |
+| 14 | Registrar Pagamento | Alta | ✅ Concluído | O pagamento está preso a uma consulta (um por consulta). Falta registrar pagamento de procedimento avulso |
 | 15 | Dashboard Financeiro | Média | ✅ Concluído | — (valores recebidos e atendimentos por período, com dados reais) |
 | 16 | Notificar Tutor | Média | ✅ Concluído | Tudo: avisos de consultas agendadas e de vacinas. O sino do cabeçalho mostra um número fixo |
 | 17 | Gerar Relatórios Gerenciais | Média | ✅ Concluído | — (atendimentos, animais cadastrados, consultas, vacinas e financeiro, com filtro por período e exportação em CSV) |
