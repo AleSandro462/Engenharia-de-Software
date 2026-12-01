@@ -1,0 +1,61 @@
+<div class="login-container">
+  <div class="login-card">
+    <div class="login-header">
+      <h2>VetCare</h2>
+      <p>Crie uma nova senha</p>
+    </div>
+
+    @if (erroMensagem) {
+      <div class="alert-error">{{ erroMensagem }}</div>
+    }
+
+    @if (sucessoMensagem) {
+      <div class="alert-success">{{ sucessoMensagem }}</div>
+      <a class="botao-link" routerLink="/login">Ir para o login</a>
+    } @else if (token) {
+      <form (ngSubmit)="onSubmit()">
+        <div class="form-group">
+          <label for="novaSenha">Nova senha</label>
+          <input
+            type="password"
+            id="novaSenha"
+            [(ngModel)]="novaSenha"
+            name="novaSenha"
+            placeholder="Mínimo de 6 caracteres"
+            minlength="6"
+            maxlength="72"
+            autocomplete="new-password"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="confirmacao">Confirme a nova senha</label>
+          <input
+            type="password"
+            id="confirmacao"
+            [(ngModel)]="confirmacao"
+            name="confirmacao"
+            maxlength="72"
+            autocomplete="new-password"
+            required
+          />
+        </div>
+
+        <button type="submit" [disabled]="carregando">
+          {{ carregando ? 'Salvando...' : 'Salvar nova senha' }}
+        </button>
+      </form>
+    }
+
+    @if (!sucessoMensagem) {
+      <div class="rodape-centro">
+        @if (token) {
+          <a routerLink="/login">Voltar ao login</a>
+        } @else {
+          <a routerLink="/recuperar-senha">Pedir um novo link</a>
+        }
+      </div>
+    }
+  </div>
+</div>

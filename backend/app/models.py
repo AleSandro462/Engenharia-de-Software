@@ -1,5 +1,5 @@
 from datetime import datetime
-from sqlalchemy import Column, Integer, String, Date, Time, Text, ForeignKey, DateTime, Float
+from sqlalchemy import Column, Integer, String, Date, Time, Text, ForeignKey, DateTime, Float, Boolean
 from sqlalchemy.orm import relationship
 from app.database import Base
 
@@ -158,3 +158,14 @@ class Pagamento(Base):
     @property
     def data_consulta(self):
         return self.consulta.data
+
+
+class RecuperacaoSenha(Base):
+    """Pedido de recuperação de senha (REQ 03). Guarda só o hash do token."""
+    __tablename__ = "recuperacoes_senha"
+
+    id = Column(Integer, primary_key=True, index=True)
+    usuario_id = Column(Integer, ForeignKey("usuarios.id", ondelete="CASCADE"), nullable=False, index=True)
+    token_hash = Column(String(64), nullable=False, unique=True, index=True)
+    expira_em = Column(DateTime, nullable=False)
+    usado = Column(Boolean, nullable=False, default=False)

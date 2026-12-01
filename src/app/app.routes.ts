@@ -13,6 +13,7 @@ import { Tutores } from './sessoes/tutores/tutores';
 import { Usuarios } from './sessoes/usuarios/usuarios';
 import { Veterinarios } from './sessoes/veterinarios/veterinarios';
 import { RecuperarSenha } from './pages/recuperar-senha/recuperar-senha';
+import { RedefinirSenha } from './pages/redefinir-senha/redefinir-senha';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
@@ -21,6 +22,7 @@ export const routes: Routes = [
   { path: 'login', component: LoginComponent },
   { path: 'cadastro', component: Cadastro },
   { path: 'recuperar-senha', component: RecuperarSenha },
+  { path: 'redefinir-senha', component: RedefinirSenha },
   // 2. Módulos internos encapsulados no Layout Principal
   {
     path: '',

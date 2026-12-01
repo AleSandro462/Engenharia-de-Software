@@ -125,20 +125,20 @@ O sistema abre em `http://localhost:4200`.
 
 ## Requisitos funcionais
 
-Levantamento feito a partir do código em 01/12/2026: **11 concluídos, 3 parciais e 3 pendentes** de 17.
+Levantamento feito a partir do código em 01/12/2026: **13 concluídos, 1 parcial e 3 pendentes** de 17.
 
 | REQ | Requisito | Prioridade | Situação | O que falta |
 |---|---|---|---|---|
 | 01 | Manter Usuário | Alta | ✅ Concluído | — |
 | 02 | Autenticar Usuário | Alta | ✅ Concluído | — |
-| 03 | Recuperar Senha | Média | 🟡 Parcial | A tela existe, mas o back-end não tem `POST /usuarios/recuperar-senha` nem `POST /usuarios/redefinir-senha`. Esses endpoints estão na branch `feature/usuarios-perfis-recuperacao-senha`, ainda não mesclada |
+| 03 | Recuperar Senha | Média | ✅ Concluído | — (o envio do e-mail é simulado no terminal do back-end) |
 | 04 | Manter Tutor | Alta | ✅ Concluído | — |
 | 05 | Manter Animal | Alta | ✅ Concluído | — |
 | 06 | Manter Veterinário | Alta | ✅ Concluído | — |
 | 07 | Agendar Consulta | Alta | ✅ Concluído | — |
 | 08 | Cancelar Consulta | Alta | ✅ Concluído | — |
 | 09 | Consultar Agenda | Alta | ✅ Concluído | — (visões Dia, Semana e Mês, com filtro por veterinário) |
-| 10 | Registrar Atendimento | Alta | 🟡 Parcial | Só existe `POST /atendimentos/`. Não dá para consultar, corrigir nem excluir um atendimento registrado (a leitura só acontece pelo prontuário) |
+| 10 | Registrar Atendimento | Alta | ✅ Concluído | — (diagnóstico, procedimentos e observações, registrados só pelo veterinário; o registro aparece no prontuário) |
 | 11 | Manter Prontuário | Alta | ✅ Concluído | — (histórico com diagnóstico, observações, procedimentos e prescrições) |
 | 12 | Registrar Vacinação | Média | ❌ Pendente | Tudo: model, rotas e tela com tipo da vacina, data de aplicação e previsão da próxima dose |
 | 13 | Emitir Prescrição | Média | ✅ Concluído | — |
@@ -148,6 +148,21 @@ Levantamento feito a partir do código em 01/12/2026: **11 concluídos, 3 parcia
 | 17 | Gerar Relatórios Gerenciais | Média | ❌ Pendente | Tudo: a tela Relatórios é só um esqueleto e não há rotas no back-end |
 
 Para a entrega final, a meta de 80% exige 14 de 17 requisitos concluídos.
+
+### Recuperação de senha (REQ 03)
+
+1. Na tela de login, o usuário clica em **Esqueci minha senha** e informa o e-mail.
+2. O sistema gera um link de recuperação que vale **30 minutos** e só pode ser usado **uma vez**. O banco guarda apenas o hash do token, nunca o token em si.
+3. O envio do e-mail é **simulado**: o link aparece no terminal onde o back-end está rodando, por exemplo:
+   ```
+   [RECUPERAÇÃO DE SENHA] Para: ana@exemplo.com
+   Link (vale 30 minutos, uso único): http://localhost:4200/redefinir-senha?token=...
+   ```
+4. O usuário abre o link, digita e confirma a nova senha, e volta ao login.
+
+- A resposta é a mesma para e-mails cadastrados e não cadastrados, para não revelar quais e-mails existem.
+- Um pedido novo invalida os links anteriores do mesmo usuário.
+- Para gerar links com outro endereço do front, defina a variável `VETCARE_FRONTEND_URL`.
 
 ---
 
@@ -159,6 +174,8 @@ Todas exigem `Authorization: Bearer <token>`, exceto as marcadas como públicas.
 |---|---|---|
 | POST | `/usuarios/login` | Login, devolve o token (pública) |
 | POST | `/usuarios/` | Cadastrar usuário (pública) |
+| POST | `/usuarios/recuperar-senha` | Pedir o link de recuperação de senha (pública) |
+| POST | `/usuarios/redefinir-senha` | Definir a nova senha com o token do link (pública) |
 | GET | `/usuarios/me` | Dados do usuário logado |
 | GET | `/usuarios/` | Listar usuários (administrador) |
 | GET / PUT / DELETE | `/usuarios/{id}` | Consultar, alterar e excluir usuário (administrador) |
@@ -185,6 +202,8 @@ A lista completa e atualizada está no Swagger: `http://localhost:8000/docs`. Pa
 ## Limitações conhecidas
 
 - O envio de e-mail (recuperação de senha e notificações) ainda não é real.
+- Trocar a senha pela recuperação não encerra sessões já abertas em outros navegadores: os tokens emitidos antes continuam valendo até expirar (8 horas).
+- Não há limite de pedidos de recuperação por e-mail ou por tempo.
 - Para se cadastrar como veterinário, o e-mail precisa estar na tela Veterinários (ADR 07), mas o CRMV não é verificado em nenhum órgão oficial.
 - O token não tem renovação automática: depois de 8 horas é preciso entrar de novo. Também não há "sair de todos os dispositivos" nem revogação antes do prazo, além da exclusão do usuário.
 - Excluir um tutor apaga os animais dele, mas pode deixar consultas, atendimentos e pagamentos sem vínculo (o SQLite não aplica as chaves estrangeiras por padrão).

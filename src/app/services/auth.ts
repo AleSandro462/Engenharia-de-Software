@@ -78,8 +78,17 @@ export class AuthService {
     return this.http.post<Usuario>(`${this.apiUrl}/usuarios/`, usuario);
   }
 
+  // REQ 03: pede o link de recuperação (o e-mail é simulado no terminal do back-end)
   recuperarSenha(email: string): Observable<{ mensagem: string }> {
     return this.http.post<{ mensagem: string }>(`${this.apiUrl}/usuarios/recuperar-senha`, { email });
+  }
+
+  // REQ 03: define a nova senha com o token do link
+  redefinirSenha(token: string, novaSenha: string): Observable<{ mensagem: string }> {
+    return this.http.post<{ mensagem: string }>(`${this.apiUrl}/usuarios/redefinir-senha`, {
+      token,
+      nova_senha: novaSenha,
+    });
   }
 
   // Mantém a sessão em dia quando o próprio usuário logado é alterado
