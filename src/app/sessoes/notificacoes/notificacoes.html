@@ -1,0 +1,202 @@
+<div class="pagina-container">
+  <div class="topo">
+    <div>
+      <h2>Notificações ao Tutor</h2>
+      <p class="subtitulo">Envie lembretes via WhatsApp e marque os tutores que já foram avisados</p>
+    </div>
+
+    <button type="button" class="btn-secundario" (click)="carregarDados()" [disabled]="carregando()">
+      {{ carregando() ? 'Atualizando...' : 'Atualizar' }}
+    </button>
+  </div>
+
+  @if (erro()) {
+    <div class="alerta alerta-erro">{{ erro() }}</div>
+  }
+
+  @if (sucesso()) {
+    <div class="alerta alerta-sucesso">{{ sucesso() }}</div>
+  }
+
+  <!-- 1. CONSULTAS AGENDADAS -->
+  <div class="card">
+    <div class="card-titulo">
+      <h3>📅 Consultas Agendadas</h3>
+      <span class="contador-pill">{{ consultasAgendadas().length }} consulta(s)</span>
+    </div>
+
+    <table class="tabela-vetcare">
+      <thead>
+        <tr>
+          <th>Data / Hora</th>
+          <th>Paciente / Tutor</th>
+          <th>Contato</th>
+          <th>Procedimento / Vet</th>
+          <th>Status</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (c of consultasAgendadas(); track c.consulta_id) {
+          <tr>
+            <td>
+              <strong>{{ c.data | date:'dd/MM/yyyy' }}</strong><br />
+              <small class="texto-suave">às {{ c.hora_inicio }}</small>
+            </td>
+            <td>
+              <strong>{{ c.animal_nome }}</strong><br />
+              <small class="texto-suave">Tutor: {{ c.tutor_nome }}</small>
+            </td>
+            <td>{{ c.tutor_telefone }}</td>
+            <td>
+              <span>{{ c.tipo }}</span><br />
+              <small class="texto-suave">Dr(a). {{ c.veterinario_nome }}</small>
+            </td>
+            <td>
+              @if (c.ja_notificada) {
+                <span class="badge badge-enviada">Notificado</span>
+              } @else {
+                <span class="badge badge-pendente">Aguardando envio</span>
+              }
+            </td>
+            <td class="acoes-linha">
+              <button type="button" class="btn-zap" (click)="abrirZapConsulta(c)">
+                📲 WhatsApp
+              </button>
+
+              <label class="check-avisado" [class.marcado]="c.ja_notificada">
+                <input
+                  type="checkbox"
+                  [checked]="c.ja_notificada"
+                  (change)="alternarAvisadoConsulta(c, $any($event.target).checked)"
+                />
+                <span>Avisado</span>
+              </label>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6" class="estado-vazio">
+              Nenhuma consulta aguardando atendimento na agenda.
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 2. DATAS PREVISTAS PARA VACINAÇÃO -->
+  <div class="card">
+    <div class="card-titulo">
+      <h3>💉 Datas Previstas para Vacinação</h3>
+      <span class="contador-pill">{{ vacinacoes().length }} registro(s)</span>
+    </div>
+
+    <form class="form-vacina" (ngSubmit)="registrarVacinacao()">
+      <div class="campo campo-largo">
+        <label>Paciente / Tutor *</label>
+        <select name="animalId" [(ngModel)]="animalId" required>
+          <option [ngValue]="null">Selecione o animal...</option>
+          @for (a of animais(); track a.id) {
+            <option [ngValue]="a.id">
+              {{ a.nome }} ({{ a.especie }}) — Tutor: {{ a.tutor_nome }} ({{ a.tutor_telefone }})
+            </option>
+          }
+        </select>
+      </div>
+
+      <div class="campo">
+        <label>Vacina Prevista *</label>
+        <input
+          type="text"
+          name="vacina"
+          [(ngModel)]="vacina"
+          placeholder="Ex: V10, Antirrábica, Gripe Canina"
+          required
+        />
+      </div>
+
+      <div class="campo">
+        <label>Data Prevista *</label>
+        <input type="date" name="dataPrevista" [(ngModel)]="dataPrevista" required />
+      </div>
+
+      <div class="campo campo-largo">
+        <label>Observações (opcional)</label>
+        <input
+          type="text"
+          name="observacoesVacina"
+          [(ngModel)]="observacoesVacina"
+          placeholder="Ex: Reforço anual, trazer carteira de vacinação"
+        />
+      </div>
+
+      <div class="acoes-form">
+        <button
+          type="submit"
+          class="btn-primario"
+          [disabled]="salvando() || !animalId || !vacina.trim() || !dataPrevista"
+        >
+          {{ salvando() ? 'Adicionando...' : '+ Adicionar Vacina' }}
+        </button>
+      </div>
+    </form>
+
+    <table class="tabela-vetcare tabela-vacinas">
+      <thead>
+        <tr>
+          <th>Data Prevista</th>
+          <th>Paciente / Tutor</th>
+          <th>Contato</th>
+          <th>Vacina</th>
+          <th>Status</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (v of vacinacoes(); track v.id) {
+          <tr>
+            <td><strong>{{ v.data_prevista | date:'dd/MM/yyyy' }}</strong></td>
+            <td>
+              <strong>{{ v.animal_nome }}</strong><br />
+              <small class="texto-suave">Tutor: {{ v.tutor_nome }}</small>
+            </td>
+            <td>{{ v.tutor_telefone }}</td>
+            <td>{{ v.titulo }}</td>
+            <td>
+              @if (v.status === 'enviada') {
+                <span class="badge badge-enviada">Notificado</span>
+              } @else {
+                <span class="badge badge-pendente">Aguardando envio</span>
+              }
+            </td>
+            <td class="acoes-linha">
+              <button type="button" class="btn-zap" (click)="abrirZapVacinacao(v)">
+                📲 WhatsApp
+              </button>
+
+              <label class="check-avisado" [class.marcado]="v.status === 'enviada'">
+                <input
+                  type="checkbox"
+                  [checked]="v.status === 'enviada'"
+                  (change)="alternarAvisadoVacinacao(v, $any($event.target).checked)"
+                />
+                <span>Avisado</span>
+              </label>
+
+              <button type="button" class="btn-excluir" (click)="excluirVacinacao(v)">
+                Excluir
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6" class="estado-vazio">
+              Nenhuma vacina prevista cadastrada até o momento.
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

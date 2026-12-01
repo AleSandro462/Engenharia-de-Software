@@ -24,9 +24,11 @@
 
     <!-- Notificações e Perfil -->
     <div class="actions">
-      <button class="btn-icon">
+      <button class="btn-icon" title="Notificações aos Tutores" (click)="abrirNotificacoes()">
         🔔
-        <span class="notification-badge">3</span>
+        @if (notificacaoService.totalPendentes() > 0) {
+          <span class="notification-badge">{{ notificacaoService.totalPendentes() }}</span>
+        }
       </button>
       <button class="btn-icon">❓</button>
       <!-- Imagem apenas para aparecer como ícone. Mudar depois-->

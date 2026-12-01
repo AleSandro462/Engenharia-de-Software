@@ -13,6 +13,7 @@ import { Tutores } from './sessoes/tutores/tutores';
 import { Usuarios } from './sessoes/usuarios/usuarios';
 import { Veterinarios } from './sessoes/veterinarios/veterinarios';
 import { RecuperarSenha } from './pages/recuperar-senha/recuperar-senha';
+import { Notificacoes } from './sessoes/notificacoes/notificacoes';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
@@ -35,7 +36,7 @@ export const routes: Routes = [
       { path: 'relatorios',   component: Relatorios,   canActivate: [perfilGuard('relatorios')] },
       { path: 'usuarios',     component: Usuarios,     canActivate: [perfilGuard('usuarios')] },
       { path: 'veterinarios', component: Veterinarios, canActivate: [perfilGuard('veterinarios')] },
-      
+      { path: 'notificacoes', component: Notificacoes, canActivate: [perfilGuard('notificacoes')] },
     ],
   },
 

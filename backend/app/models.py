@@ -158,3 +158,40 @@ class Pagamento(Base):
     @property
     def data_consulta(self):
         return self.consulta.data
+
+
+class Notificacao(Base):
+    __tablename__ = "notificacoes"
+
+    id = Column(Integer, primary_key=True, index=True)
+    tipo = Column(String(30), nullable=False)  # "consulta" ou "vacinacao"
+    titulo = Column(String(140), nullable=False)
+    mensagem = Column(Text, nullable=False)
+    canal = Column(String(30), nullable=False, default="WhatsApp")
+    status = Column(String(20), nullable=False, default="pendente")  # "pendente" ou "enviada"
+    data_prevista = Column(Date, nullable=False)
+    consulta_id = Column(Integer, ForeignKey("consultas.id"), nullable=True, index=True)
+    animal_id = Column(Integer, ForeignKey("animais.id"), nullable=False, index=True)
+    tutor_id = Column(Integer, ForeignKey("tutores.id"), nullable=False, index=True)
+    criada_em = Column(DateTime, nullable=False, default=datetime.now)
+    enviada_em = Column(DateTime, nullable=True)
+
+    consulta = relationship("Consulta")
+    animal = relationship("Animal")
+    tutor = relationship("Tutor")
+
+    @property
+    def animal_nome(self) -> str:
+        return self.animal.nome
+
+    @property
+    def tutor_nome(self) -> str:
+        return self.tutor.nome
+
+    @property
+    def tutor_telefone(self) -> str:
+        return self.tutor.telefone
+
+    @property
+    def tutor_email(self) -> str | None:
+        return self.tutor.email

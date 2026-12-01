@@ -56,6 +56,13 @@
       </a>
     }
 
+    @if (authService.podeAcessar('notificacoes')) {
+      <a routerLink="/notificacoes" routerLinkActive="active" class="menu-item">
+        <span class="icon">🔔</span>
+        <span>Notificações</span>
+      </a>
+    }
+
     @if (authService.podeAcessar('usuarios')) {
       <a routerLink="/usuarios" routerLinkActive="active" class="menu-item">
         <span class="icon">👤</span>
