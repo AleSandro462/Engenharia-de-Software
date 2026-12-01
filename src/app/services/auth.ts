@@ -29,6 +29,8 @@ private readonly permissoes: Record<string, string[]> = {
   podeAcessar(secao: string): boolean {
     const perfil = this.usuarioLogado()?.perfil?.toLowerCase();
     if (!perfil) return false;
+    // Gerenciar usuários (REQ 01) é exclusivo do administrador
+    if (secao === 'usuarios') return perfil === 'administrador';
     const permitidas = this.permissoes[perfil];
     return permitidas ? permitidas.includes(secao) : true;
   }
@@ -66,6 +68,15 @@ private readonly permissoes: Record<string, string[]> = {
   }
   recuperarSenha(email: string): Observable<{ mensagem: string }> {
     return this.http.post<{ mensagem: string }>(`${this.apiUrl}/usuarios/recuperar-senha`, { email });
+  }
+
+  // Mantém a sessão em dia quando o próprio usuário logado é alterado
+  atualizarSessao(usuario: Usuario): void {
+    if (this.usuarioLogado()?.id !== usuario.id) return;
+    this.usuarioLogado.set(usuario);
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(this.storageKey, JSON.stringify(usuario));
+    }
   }
 
   logout(): void {
