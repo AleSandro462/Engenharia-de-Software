@@ -146,7 +146,7 @@ Levantamento feito a partir do código em 01/12/2026: **15 concluídos, 1 parcia
 | 13 | Emitir Prescrição | Média | ✅ Concluído | — |
 | 14 | Registrar Pagamento | Alta | 🟡 Parcial | O pagamento está preso a uma consulta (um por consulta). Falta registrar pagamento de procedimento avulso |
 | 15 | Dashboard Financeiro | Média | ✅ Concluído | — (valores recebidos e atendimentos por período, com dados reais) |
-| 16 | Notificar Tutor | Média | ❌ Pendente | Tudo: avisos de consultas agendadas e de vacinas. O sino do cabeçalho mostra um número fixo |
+| 16 | Notificar Tutor | Média | ✅ Concluído | Tudo: avisos de consultas agendadas e de vacinas. O sino do cabeçalho mostra um número fixo |
 | 17 | Gerar Relatórios Gerenciais | Média | ✅ Concluído | — (atendimentos, animais cadastrados, consultas, vacinas e financeiro, com filtro por período e exportação em CSV) |
 
 Para a entrega final, a meta de 80% exige 14 de 17 requisitos concluídos.
