@@ -1,0 +1,52 @@
+.pagina-container { padding: 24px; max-width: 1150px; margin: 0 auto; }
+
+.topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.topo h2 { margin: 0; color: #0f172a; }
+.subtitulo { margin: 4px 0 0 0; color: #64748b; font-size: 14px; }
+
+.card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px; margin-bottom: 20px; }
+.card h3 { margin: 0 0 12px 0; font-size: 16px; color: #0f766e; }
+
+.filtros { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+.campo { display: flex; flex-direction: column; gap: 5px; }
+.campo label { font-size: 13px; font-weight: 600; color: #334155; }
+.campo input { padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; }
+.botoes { display: flex; gap: 8px; margin-left: auto; }
+
+.btn-primario { background: #0f766e; color: #fff; border: none; padding: 10px 18px; border-radius: 6px; font-weight: 600; cursor: pointer; }
+.btn-primario:disabled { background: #94a3b8; cursor: not-allowed; }
+.btn-secundario { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; padding: 9px 14px; border-radius: 6px; cursor: pointer; }
+.btn-secundario:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.gerado { margin: 0 0 12px 0; font-size: 13px; }
+.nota { margin: -6px 0 12px 0; font-size: 13px; }
+
+.resumo { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 20px; }
+.indicador { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.indicador span { font-size: 12px; color: #64748b; text-transform: uppercase; }
+.indicador strong { font-size: 22px; color: #0f172a; }
+.indicador.destaque { background: #f0fdfa; border-color: #99f6e4; }
+.indicador.destaque strong { color: #0f766e; }
+
+.grade-distribuicoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.grade-distribuicoes .card { margin-bottom: 0; }
+.grade-distribuicoes { margin-bottom: 20px; }
+.lista-contagem { list-style: none; margin: 0; padding: 0; font-size: 14px; }
+.lista-contagem li { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid #f1f5f9; }
+.lista-contagem li:last-child { border-bottom: none; }
+
+.tabela-rolavel { overflow-x: auto; }
+.tabela-vetcare { width: 100%; border-collapse: collapse; font-size: 14px; }
+.tabela-vetcare th, .tabela-vetcare td { text-align: left; padding: 10px; border-bottom: 1px solid #e2e8f0; }
+.tabela-vetcare th { color: #475569; font-size: 12px; text-transform: uppercase; }
+
+.badge { padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; background: #f1f5f9; color: #475569; }
+.badge-concluida { background: #dcfce7; color: #166534; }
+.badge-cancelada { background: #fee2e2; color: #991b1b; }
+.badge-aguardando, .badge-confirmada, .badge-em_atendimento { background: #fef3c7; color: #92400e; }
+
+.alerta { padding: 10px 14px; border-radius: 6px; margin-bottom: 16px; font-size: 14px; }
+.alerta-erro { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+
+.texto-suave { color: #64748b; }
+.estado-vazio { text-align: center; padding: 24px; color: #64748b; }

@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.database import engine, Base, SessionLocal
 from app import models
-from app.routers import consultas, tutores, usuarios, veterinarios, atendimentos, prontuarios, prescricoes, pagamentos
+from app.routers import consultas, tutores, usuarios, veterinarios, atendimentos, prontuarios, prescricoes, pagamentos, vacinas, relatorios
 from app.routers.usuarios import gerar_hash
 from app.seguranca import permitir
 
@@ -61,6 +61,11 @@ app.include_router(atendimentos.router, dependencies=[Depends(permitir(escrita=(
 app.include_router(prescricoes.router, dependencies=[Depends(permitir(escrita=(VET,)))])
 # O veterinário não acessa o financeiro
 app.include_router(pagamentos.router, dependencies=[Depends(permitir(leitura=(ADMIN, RECEPCAO), escrita=(ADMIN, RECEPCAO)))])
+
+# Vacinação (REQ 12): qualquer perfil registra e consulta
+app.include_router(vacinas.router, dependencies=[Depends(permitir())])
+# Relatórios gerenciais (REQ 17) trazem dados financeiros: só administrador e recepcionista
+app.include_router(relatorios.router, dependencies=[Depends(permitir(leitura=(ADMIN, RECEPCAO), escrita=(ADMIN, RECEPCAO)))])
 
 
 @app.get("/")

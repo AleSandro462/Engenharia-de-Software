@@ -36,7 +36,7 @@ export class AuthService {
   private readonly storageKeyAntiga = 'vetcare_usuario';
 
   private readonly permissoes: Record<string, string[]> = {
-    veterinario: ['agenda', 'atendimentos', 'prontuarios'],
+    veterinario: ['agenda', 'atendimentos', 'prontuarios', 'vacinacao'],
   };
 
   private readonly sessao = signal<Sessao | null>(this.carregarSessaoSalva());

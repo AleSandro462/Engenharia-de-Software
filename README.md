@@ -97,7 +97,7 @@ O sistema abre em `http://localhost:4200`.
 |---|---|---|
 | Administrador | Criado automaticamente na primeira execução (`admin@vetcare.com` / `321321`) ou promovido por outro administrador | Todas as telas, inclusive Usuários |
 | Recepcionista | Perfil padrão de quem se cadastra | Todas as telas, exceto Usuários |
-| Veterinário | Automático quando o e-mail já está cadastrado na tela de Veterinários (ADR 07) | Apenas Agenda, Atendimentos e Prontuários |
+| Veterinário | Automático quando o e-mail já está cadastrado na tela de Veterinários (ADR 07) | Apenas Agenda, Atendimentos, Prontuários e Vacinação |
 
 - O cadastro nunca cria administrador. Só um administrador pode mudar o perfil de alguém, pela tela Usuários.
 - O perfil Veterinário exige um veterinário cadastrado com o mesmo e-mail.
@@ -120,12 +120,14 @@ O sistema abre em `http://localhost:4200`.
 | `/consultas`, `/prontuarios` | Todos | Todos |
 | `/atendimentos`, `/prescricoes` | Todos | Veterinário |
 | `/pagamentos` | Administrador e Recepcionista | Administrador e Recepcionista |
+| `/vacinas` | Todos | Todos |
+| `/relatorios` | Administrador e Recepcionista | Administrador e Recepcionista |
 
 ---
 
 ## Requisitos funcionais
 
-Levantamento feito a partir do código em 01/12/2026: **14 concluídos e 3 pendentes** de 17.
+Levantamento feito a partir do código em 01/12/2026: **15 concluídos, 1 parcial e 1 pendente** de 17 (os REQ 12 e 17 foram implementados depois, ainda sem teste em execução).
 
 | REQ | Requisito | Prioridade | Situação | O que falta |
 |---|---|---|---|---|
@@ -140,12 +142,12 @@ Levantamento feito a partir do código em 01/12/2026: **14 concluídos e 3 pende
 | 09 | Consultar Agenda | Alta | ✅ Concluído | — (visões Dia, Semana e Mês, com filtro por veterinário) |
 | 10 | Registrar Atendimento | Alta | ✅ Concluído | — (diagnóstico, procedimentos e observações, registrados só pelo veterinário; o registro aparece no prontuário) |
 | 11 | Manter Prontuário | Alta | ✅ Concluído | — (histórico com diagnóstico, observações, procedimentos e prescrições) |
-| 12 | Registrar Vacinação | Média | ❌ Pendente | Tudo: model, rotas e tela com tipo da vacina, data de aplicação e previsão da próxima dose |
+| 12 | Registrar Vacinação | Média | ✅ Concluído | — (tela Vacinação com tipo da vacina, data de aplicação e previsão da próxima dose; mostra se a dose está em dia, vence em breve ou atrasada) |
 | 13 | Emitir Prescrição | Média | ✅ Concluído | — |
-| 14 | Registrar Pagamento | Alta | ✅ Concluído | O pagamento está preso a uma consulta (um por consulta). Falta registrar pagamento de procedimento avulso |
+| 14 | Registrar Pagamento | Alta | 🟡 Parcial | O pagamento está preso a uma consulta (um por consulta). Falta registrar pagamento de procedimento avulso |
 | 15 | Dashboard Financeiro | Média | ✅ Concluído | — (valores recebidos e atendimentos por período, com dados reais) |
 | 16 | Notificar Tutor | Média | ❌ Pendente | Tudo: avisos de consultas agendadas e de vacinas. O sino do cabeçalho mostra um número fixo |
-| 17 | Gerar Relatórios Gerenciais | Média | ❌ Pendente | Tudo: a tela Relatórios é só um esqueleto e não há rotas no back-end |
+| 17 | Gerar Relatórios Gerenciais | Média | ✅ Concluído | — (atendimentos, animais cadastrados, consultas, vacinas e financeiro, com filtro por período e exportação em CSV) |
 
 Para a entrega final, a meta de 80% exige 14 de 17 requisitos concluídos.
 
@@ -191,6 +193,9 @@ Todas exigem `Authorization: Bearer <token>`, exceto as marcadas como públicas.
 | POST | `/atendimentos/` | Registrar atendimento (veterinário) |
 | GET | `/prontuarios/animais` e `/prontuarios/animais/{id}` | Buscar animais e ver o prontuário |
 | GET / POST | `/prescricoes/` | Listar e emitir prescrições |
+| GET / POST | `/vacinas/` | Listar (por animal ou doses próximas) e registrar vacinas |
+| GET / DELETE | `/vacinas/{id}` | Consultar e remover registro de vacina |
+| GET | `/relatorios/gerencial` | Relatório gerencial, com `inicio` e `fim` opcionais |
 | GET | `/pagamentos/dashboard` | Dados do dashboard financeiro |
 | GET / POST | `/pagamentos/` | Listar e registrar pagamentos |
 | PATCH | `/pagamentos/{id}/quitar` | Quitar pagamento |

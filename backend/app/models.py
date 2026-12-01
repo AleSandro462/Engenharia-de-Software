@@ -29,6 +29,8 @@ class Animal(Base):
     tutor_id = Column(Integer, ForeignKey("tutores.id"), nullable=False)
 
     tutor = relationship("Tutor", back_populates="animais")
+    # Excluir o animal apaga as vacinas dele (REQ 12), sem deixar registro órfão
+    vacinas = relationship("Vacina", back_populates="animal", cascade="all, delete-orphan")
 
 
     
@@ -124,6 +126,33 @@ class Prescricao(Base):
     @property
     def diagnostico(self) -> str:
         return self.atendimento.diagnostico
+
+
+class Vacina(Base):
+    """Vacina aplicada em um animal (REQ 12)."""
+    __tablename__ = "vacinas"
+
+    id = Column(Integer, primary_key=True, index=True)
+    animal_id = Column(Integer, ForeignKey("animais.id"), nullable=False, index=True)
+    tipo = Column(String(100), nullable=False)
+    data_aplicacao = Column(Date, nullable=False)
+    data_proxima_dose = Column(Date, nullable=True)
+    observacoes = Column(Text, nullable=True)
+    registrada_em = Column(DateTime, nullable=False, default=datetime.now)
+
+    animal = relationship("Animal", back_populates="vacinas")
+
+    @property
+    def animal_nome(self) -> str:
+        return self.animal.nome
+
+    @property
+    def animal_especie(self) -> str:
+        return self.animal.especie
+
+    @property
+    def tutor_nome(self) -> str:
+        return self.animal.tutor.nome
 
 
 class Pagamento(Base):
