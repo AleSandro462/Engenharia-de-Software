@@ -1,10 +1,11 @@
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.database import engine, Base, SessionLocal
 from app import models
 from app.routers import consultas, tutores, usuarios, veterinarios, atendimentos, prontuarios, prescricoes, pagamentos
 from app.routers.usuarios import gerar_hash
+from app.seguranca import permitir
 
 Base.metadata.create_all(bind=engine)
 ADMIN_EMAIL = "admin@vetcare.com"
@@ -46,14 +47,22 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.include_router(tutores.router)
-app.include_router(usuarios.router)
-app.include_router(consultas.router)
-app.include_router(veterinarios.router)
-app.include_router(atendimentos.router)
-app.include_router(prontuarios.router)
-app.include_router(prescricoes.router)
-app.include_router(pagamentos.router)
+# Controle de acesso por perfil (ADR 02), espelhando as telas do front.
+# Toda rota exige token, exceto cadastro e login (ficam em usuarios.py).
+ADMIN, RECEPCAO, VET = "administrador", "recepcionista", "veterinario"
+
+app.include_router(usuarios.router)  # regras por rota dentro do próprio router
+app.include_router(tutores.router, dependencies=[Depends(permitir(escrita=(ADMIN, RECEPCAO)))])
+app.include_router(veterinarios.router, dependencies=[Depends(permitir(escrita=(ADMIN, RECEPCAO)))])
+app.include_router(consultas.router, dependencies=[Depends(permitir())])
+app.include_router(prontuarios.router, dependencies=[Depends(permitir())])
+# Só o veterinário registra atendimento e emite prescrição (REQ 10 e 13)
+app.include_router(atendimentos.router, dependencies=[Depends(permitir(escrita=(VET,)))])
+app.include_router(prescricoes.router, dependencies=[Depends(permitir(escrita=(VET,)))])
+# O veterinário não acessa o financeiro
+app.include_router(pagamentos.router, dependencies=[Depends(permitir(leitura=(ADMIN, RECEPCAO), escrita=(ADMIN, RECEPCAO)))])
+
+
 @app.get("/")
 def home():
     return {"mensagem": "Vetcare API no ar"}
