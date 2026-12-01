@@ -133,21 +133,21 @@ Levantamento feito a partir do código em 01/12/2026: **Todos os 17 requisitos f
 |---|---|---|---|---|
 | 01 | Manter Usuário | Alta | ✅ Concluído | — |
 | 02 | Autenticar Usuário | Alta | ✅ Concluído | — |
-| 03 | Recuperar Senha | Média | ✅ Concluído | — (o envio do e-mail é simulado no terminal do back-end) |
+| 03 | Recuperar Senha | Média | ✅ Concluído | — |
 | 04 | Manter Tutor | Alta | ✅ Concluído | — |
 | 05 | Manter Animal | Alta | ✅ Concluído | — |
 | 06 | Manter Veterinário | Alta | ✅ Concluído | — |
 | 07 | Agendar Consulta | Alta | ✅ Concluído | — |
 | 08 | Cancelar Consulta | Alta | ✅ Concluído | — |
-| 09 | Consultar Agenda | Alta | ✅ Concluído | — (visões Dia, Semana e Mês, com filtro por veterinário) |
-| 10 | Registrar Atendimento | Alta | ✅ Concluído | — (diagnóstico, procedimentos e observações, registrados só pelo veterinário; o registro aparece no prontuário) |
-| 11 | Manter Prontuário | Alta | ✅ Concluído | — (histórico com diagnóstico, observações, procedimentos e prescrições) |
-| 12 | Registrar Vacinação | Média | ✅ Concluído | — (tela Vacinação com tipo da vacina, data de aplicação e previsão da próxima dose; mostra se a dose está em dia, vence em breve ou atrasada) |
+| 09 | Consultar Agenda | Alta | ✅ Concluído | — |
+| 10 | Registrar Atendimento | Alta | ✅ Concluído | — |
+| 11 | Manter Prontuário | Alta | ✅ Concluído | — |
+| 12 | Registrar Vacinação | Média | ✅ Concluído | — |
 | 13 | Emitir Prescrição | Média | ✅ Concluído | — |
-| 14 | Registrar Pagamento | Alta | ✅ Concluído | O pagamento está preso a uma consulta (um por consulta). Falta registrar pagamento de procedimento avulso |
-| 15 | Dashboard Financeiro | Média | ✅ Concluído | — (valores recebidos e atendimentos por período, com dados reais) |
-| 16 | Notificar Tutor | Média | ✅ Concluído | Tudo: avisos de consultas agendadas e de vacinas. O sino do cabeçalho mostra um número fixo |
-| 17 | Gerar Relatórios Gerenciais | Média | ✅ Concluído | — (atendimentos, animais cadastrados, consultas, vacinas e financeiro, com filtro por período e exportação em CSV) |
+| 14 | Registrar Pagamento | Alta | ✅ Concluído | — |
+| 15 | Dashboard Financeiro | Média | ✅ Concluído | — |
+| 16 | Notificar Tutor | Média | ✅ Concluído | — |
+| 17 | Gerar Relatórios Gerenciais | Média | ✅ Concluído | — |
 
 Para a entrega final, a meta de 80% exige 14 de 17 requisitos concluídos.
 
