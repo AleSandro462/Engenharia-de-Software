@@ -51,6 +51,43 @@
   text-align: center;
 }
 
+/* Alerta de sucesso (recuperar e redefinir senha) */
+.alert-success {
+  background-color: #d1e7dd;
+  color: #0f5132;
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  margin-bottom: 1.25rem;
+  font-size: 0.875rem;
+  border: 1px solid #badbcc;
+  text-align: center;
+}
+
+/* Link com cara de botão (ex.: "Ir para o login") */
+.botao-link {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.85rem;
+  background-color: #00875a;
+  color: #ffffff;
+  border-radius: 6px;
+  font-size: 1rem;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+
+.botao-link:hover {
+  background-color: #006c48;
+}
+
+.rodape-centro {
+  margin-top: 1.25rem;
+  text-align: center;
+  font-size: 0.875rem;
+}
+
 /* Formatação dos campos */
 .form-group {
   margin-bottom: 1.25rem;
