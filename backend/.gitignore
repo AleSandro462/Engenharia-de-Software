@@ -10,3 +10,5 @@ __pycache__/
 *.pyc
 *.db
 *.sqlite3
+# chave de assinatura dos tokens (gerada na primeira execucao)
+.jwt_secret

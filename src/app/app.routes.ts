@@ -12,8 +12,10 @@ import { Relatorios } from './sessoes/relatorios/relatorios';
 import { Tutores } from './sessoes/tutores/tutores';
 import { Usuarios } from './sessoes/usuarios/usuarios';
 import { Veterinarios } from './sessoes/veterinarios/veterinarios';
+import { Vacinacao } from './sessoes/vacinacao/vacinacao';
 import { RecuperarSenha } from './pages/recuperar-senha/recuperar-senha';
 import { Notificacoes } from './sessoes/notificacoes/notificacoes';
+import { RedefinirSenha } from './pages/redefinir-senha/redefinir-senha';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
@@ -22,6 +24,7 @@ export const routes: Routes = [
   { path: 'login', component: LoginComponent },
   { path: 'cadastro', component: Cadastro },
   { path: 'recuperar-senha', component: RecuperarSenha },
+  { path: 'redefinir-senha', component: RedefinirSenha },
   // 2. Módulos internos encapsulados no Layout Principal
   {
     path: '',
@@ -32,6 +35,7 @@ export const routes: Routes = [
       { path: 'tutores',      component: Tutores,      canActivate: [perfilGuard('tutores')] },
       { path: 'atendimentos', component: Atendimentos, canActivate: [perfilGuard('atendimentos')] },
       { path: 'prontuarios',  component: Prontuarios,  canActivate: [perfilGuard('prontuarios')] },
+      { path: 'vacinacao',    component: Vacinacao,    canActivate: [perfilGuard('vacinacao')] },
       { path: 'financeiro',   component: Financeiro,   canActivate: [perfilGuard('financeiro')] },
       { path: 'relatorios',   component: Relatorios,   canActivate: [perfilGuard('relatorios')] },
       { path: 'usuarios',     component: Usuarios,     canActivate: [perfilGuard('usuarios')] },

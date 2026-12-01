@@ -1,5 +1,5 @@
 from datetime import datetime
-from sqlalchemy import Column, Integer, String, Date, Time, Text, ForeignKey, DateTime, Float
+from sqlalchemy import Column, Integer, String, Date, Time, Text, ForeignKey, DateTime, Float, Boolean
 from sqlalchemy.orm import relationship
 from app.database import Base
 
@@ -29,6 +29,8 @@ class Animal(Base):
     tutor_id = Column(Integer, ForeignKey("tutores.id"), nullable=False)
 
     tutor = relationship("Tutor", back_populates="animais")
+    # Excluir o animal apaga as vacinas dele (REQ 12), sem deixar registro órfão
+    vacinas = relationship("Vacina", back_populates="animal", cascade="all, delete-orphan")
 
 
     
@@ -126,6 +128,33 @@ class Prescricao(Base):
         return self.atendimento.diagnostico
 
 
+class Vacina(Base):
+    """Vacina aplicada em um animal (REQ 12)."""
+    __tablename__ = "vacinas"
+
+    id = Column(Integer, primary_key=True, index=True)
+    animal_id = Column(Integer, ForeignKey("animais.id"), nullable=False, index=True)
+    tipo = Column(String(100), nullable=False)
+    data_aplicacao = Column(Date, nullable=False)
+    data_proxima_dose = Column(Date, nullable=True)
+    observacoes = Column(Text, nullable=True)
+    registrada_em = Column(DateTime, nullable=False, default=datetime.now)
+
+    animal = relationship("Animal", back_populates="vacinas")
+
+    @property
+    def animal_nome(self) -> str:
+        return self.animal.nome
+
+    @property
+    def animal_especie(self) -> str:
+        return self.animal.especie
+
+    @property
+    def tutor_nome(self) -> str:
+        return self.animal.tutor.nome
+
+
 class Pagamento(Base):
     __tablename__ = "pagamentos"
 
@@ -195,3 +224,12 @@ class Notificacao(Base):
     @property
     def tutor_email(self) -> str | None:
         return self.tutor.email
+class RecuperacaoSenha(Base):
+    """Pedido de recuperação de senha (REQ 03). Guarda só o hash do token."""
+    __tablename__ = "recuperacoes_senha"
+
+    id = Column(Integer, primary_key=True, index=True)
+    usuario_id = Column(Integer, ForeignKey("usuarios.id", ondelete="CASCADE"), nullable=False, index=True)
+    token_hash = Column(String(64), nullable=False, unique=True, index=True)
+    expira_em = Column(DateTime, nullable=False)
+    usado = Column(Boolean, nullable=False, default=False)

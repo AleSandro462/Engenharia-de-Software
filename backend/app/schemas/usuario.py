@@ -31,3 +31,22 @@ class UsuarioResponse(BaseModel):
     email: EmailStr
     perfil: str
     model_config = ConfigDict(from_attributes=True)
+
+
+class RecuperarSenhaIn(BaseModel):
+    email: EmailStr
+
+
+class RedefinirSenhaIn(BaseModel):
+    token: str = Field(min_length=1, max_length=200)
+    nova_senha: str = Field(min_length=6, max_length=72)
+
+
+class MensagemResponse(BaseModel):
+    mensagem: str
+
+
+class LoginResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    usuario: UsuarioResponse

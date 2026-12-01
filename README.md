@@ -97,7 +97,7 @@ O sistema abre em `http://localhost:4200`.
 |---|---|---|
 | Administrador | Criado automaticamente na primeira execução (`admin@vetcare.com` / `321321`) ou promovido por outro administrador | Todas as telas, inclusive Usuários |
 | Recepcionista | Perfil padrão de quem se cadastra | Todas as telas, exceto Usuários |
-| Veterinário | Automático quando o e-mail já está cadastrado na tela de Veterinários (ADR 07) | Apenas Agenda, Atendimentos e Prontuários |
+| Veterinário | Automático quando o e-mail já está cadastrado na tela de Veterinários (ADR 07) | Apenas Agenda, Atendimentos, Prontuários e Vacinação |
 
 - O cadastro nunca cria administrador. Só um administrador pode mudar o perfil de alguém, pela tela Usuários.
 - O perfil Veterinário exige um veterinário cadastrado com o mesmo e-mail.
@@ -105,64 +105,114 @@ O sistema abre em `http://localhost:4200`.
 - As credenciais da conta de administrador ficam definidas no `main.py` do back-end. Altere a senha padrão antes de usar o sistema fora do ambiente de desenvolvimento.
 - As senhas são armazenadas com hash e salt (PBKDF2), nunca em texto puro.
 
+### Autenticação e permissões (REQ 02)
+
+- O login devolve um **token de acesso** no formato JWT (HS256), válido por **8 horas**. O front guarda o token e o envia no cabeçalho `Authorization: Bearer <token>` de toda chamada à API.
+- Toda rota da API exige token, exceto o login e o cadastro (`POST /usuarios/`). Sem token, ou com token vencido ou adulterado, a API responde **401** e o front volta para a tela de login.
+- A cada requisição o back-end confere o usuário no banco. Excluir um usuário ou trocar o perfil dele vale na hora, sem esperar o token vencer.
+- A chave que assina os tokens é gerada na primeira execução e fica em `backend/.jwt_secret`, fora do Git. Em produção, defina a variável de ambiente `VETCARE_SECRET_KEY`.
+- O back-end aplica as mesmas regras de perfil do menu. Um perfil sem permissão recebe **403**:
+
+| Módulo da API | Leitura | Escrita (criar, alterar, excluir) |
+|---|---|---|
+| `/usuarios` (gestão) | Administrador | Administrador |
+| `/tutores`, `/veterinarios` | Todos | Administrador e Recepcionista |
+| `/consultas`, `/prontuarios` | Todos | Todos |
+| `/atendimentos`, `/prescricoes` | Todos | Veterinário |
+| `/pagamentos` | Administrador e Recepcionista | Administrador e Recepcionista |
+| `/vacinas` | Todos | Todos |
+| `/relatorios` | Administrador e Recepcionista | Administrador e Recepcionista |
+
 ---
 
 ## Requisitos funcionais
 
-| REQ | Requisito | Prioridade | Situação |
-|---|---|---|---|
-| 01 | Manter Usuário | Alta | Concluído |
-| 02 | Autenticar Usuário | Alta | Parcial (login sem token) |
-| 03 | Recuperar Senha | Média | Concluído |
-| 04 | Manter Tutor | Alta | Back-end pronto, tela em andamento |
-| 05 | Manter Animal | Alta | Back-end parcial |
-| 06 | Manter Veterinário | Alta | Concluído |
-| 07 | Agendar Consulta | Alta | Pendente |
-| 08 | Cancelar Consulta | Alta | Pendente |
-| 09 | Consultar Agenda | Alta | Pendente |
-| 10 | Registrar Atendimento | Alta | Pendente |
-| 11 | Manter Prontuário | Alta | Pendente |
-| 12 | Registrar Vacinação | Média | Pendente |
-| 13 | Emitir Prescrição | Média | Pendente |
-| 14 | Registrar Pagamento | Alta | Pendente |
-| 15 | Dashboard Financeiro | Média | Pendente |
-| 16 | Notificar Tutor | Média | Pendente |
-| 17 | Gerar Relatórios Gerenciais | Média | Pendente |
+Levantamento feito a partir do código em 01/12/2026: **15 concluídos, 1 parcial e 1 pendente** de 17. Os testes do front-end (`npm test`) passam por completo.
+
+| REQ | Requisito | Prioridade | Situação | O que falta |
+|---|---|---|---|---|
+| 01 | Manter Usuário | Alta | ✅ Concluído | — |
+| 02 | Autenticar Usuário | Alta | ✅ Concluído | — |
+| 03 | Recuperar Senha | Média | ✅ Concluído | — (o envio do e-mail é simulado no terminal do back-end) |
+| 04 | Manter Tutor | Alta | ✅ Concluído | — |
+| 05 | Manter Animal | Alta | ✅ Concluído | — |
+| 06 | Manter Veterinário | Alta | ✅ Concluído | — |
+| 07 | Agendar Consulta | Alta | ✅ Concluído | — |
+| 08 | Cancelar Consulta | Alta | ✅ Concluído | — |
+| 09 | Consultar Agenda | Alta | ✅ Concluído | — (visões Dia, Semana e Mês, com filtro por veterinário) |
+| 10 | Registrar Atendimento | Alta | ✅ Concluído | — (diagnóstico, procedimentos e observações, registrados só pelo veterinário; o registro aparece no prontuário) |
+| 11 | Manter Prontuário | Alta | ✅ Concluído | — (histórico com diagnóstico, observações, procedimentos e prescrições) |
+| 12 | Registrar Vacinação | Média | ✅ Concluído | — (tela Vacinação com tipo da vacina, data de aplicação e previsão da próxima dose; mostra se a dose está em dia, vence em breve ou atrasada) |
+| 13 | Emitir Prescrição | Média | ✅ Concluído | — |
+| 14 | Registrar Pagamento | Alta | 🟡 Parcial | O pagamento está preso a uma consulta (um por consulta). Falta registrar pagamento de procedimento avulso |
+| 15 | Dashboard Financeiro | Média | ✅ Concluído | — (valores recebidos e atendimentos por período, com dados reais) |
+| 16 | Notificar Tutor | Média | ❌ Pendente | Tudo: avisos de consultas agendadas e de vacinas. O sino do cabeçalho mostra um número fixo |
+| 17 | Gerar Relatórios Gerenciais | Média | ✅ Concluído | — (atendimentos, animais cadastrados, consultas, vacinas e financeiro, com filtro por período e exportação em CSV) |
+
+Para a entrega final, a meta de 80% exige 14 de 17 requisitos concluídos.
 
 ### Recuperação de senha (REQ 03)
 
-1. Na tela de login, o usuário clica em "Esqueci minha senha" e informa o e-mail.
-2. O sistema gera um token temporário (validade de 30 minutos, uso único). Apenas o hash do token é salvo no banco.
-3. O envio de e-mail é simulado: o link de recuperação aparece no terminal do back-end.
-4. O usuário abre o link e define a nova senha.
+1. Na tela de login, o usuário clica em **Esqueci minha senha** e informa o e-mail.
+2. O sistema gera um link de recuperação que vale **30 minutos** e só pode ser usado **uma vez**. O banco guarda apenas o hash do token, nunca o token em si.
+3. O envio do e-mail é **simulado**: o link aparece no terminal onde o back-end está rodando, por exemplo:
+   ```
+   [RECUPERAÇÃO DE SENHA] Para: ana@exemplo.com
+   Link (vale 30 minutos, uso único): http://localhost:4200/redefinir-senha?token=...
+   ```
+4. O usuário abre o link, digita e confirma a nova senha, e volta ao login.
 
-A resposta do sistema é a mesma para e-mails cadastrados e não cadastrados, para não revelar quais e-mails existem.
+- A resposta é a mesma para e-mails cadastrados e não cadastrados, para não revelar quais e-mails existem.
+- Um pedido novo invalida os links anteriores do mesmo usuário.
+- Para gerar links com outro endereço do front, defina a variável `VETCARE_FRONTEND_URL`.
 
 ---
 
 ## Principais rotas da API
 
+Todas exigem `Authorization: Bearer <token>`, exceto as marcadas como públicas.
+
 | Método | Rota | Descrição |
 |---|---|---|
-| GET / POST | `/usuarios/` | Listar e cadastrar usuários |
-| GET / PUT / DELETE | `/usuarios/{id}` | Consultar, alterar e excluir usuário |
-| POST | `/usuarios/login` | Login |
-| POST | `/usuarios/recuperar-senha` | Solicitar recuperação de senha |
-| POST | `/usuarios/redefinir-senha` | Definir nova senha com o token |
+| POST | `/usuarios/login` | Login, devolve o token (pública) |
+| POST | `/usuarios/` | Cadastrar usuário (pública) |
+| POST | `/usuarios/recuperar-senha` | Pedir o link de recuperação de senha (pública) |
+| POST | `/usuarios/redefinir-senha` | Definir a nova senha com o token do link (pública) |
+| GET | `/usuarios/me` | Dados do usuário logado |
+| GET | `/usuarios/` | Listar usuários (administrador) |
+| GET / PUT / DELETE | `/usuarios/{id}` | Consultar, alterar e excluir usuário (administrador) |
 | GET / POST | `/tutores/` | Listar e cadastrar tutores |
 | GET / PUT / DELETE | `/tutores/{id}` | Consultar, alterar e excluir tutor |
 | POST | `/tutores/{id}/animais` | Adicionar animal a um tutor |
-| DELETE | `/tutores/{id}/animais/{animal_id}` | Remover animal |
+| PUT / DELETE | `/tutores/{id}/animais/{animal_id}` | Alterar e remover animal |
+| GET / POST | `/veterinarios/` | Listar e cadastrar veterinários |
+| PUT / DELETE | `/veterinarios/{id}` | Alterar e excluir veterinário |
+| GET / POST | `/consultas/` | Listar (por período, veterinário e status) e agendar consultas |
+| GET | `/consultas/{id}` | Detalhes de uma consulta |
+| PATCH | `/consultas/{id}/cancelar` | Cancelar consulta com motivo |
+| POST | `/atendimentos/` | Registrar atendimento (veterinário) |
+| GET | `/prontuarios/animais` e `/prontuarios/animais/{id}` | Buscar animais e ver o prontuário |
+| GET / POST | `/prescricoes/` | Listar e emitir prescrições |
+| GET / POST | `/vacinas/` | Listar (por animal ou doses próximas) e registrar vacinas |
+| GET / DELETE | `/vacinas/{id}` | Consultar e remover registro de vacina |
+| GET | `/relatorios/gerencial` | Relatório gerencial, com `inicio` e `fim` opcionais |
+| GET | `/pagamentos/dashboard` | Dados do dashboard financeiro |
+| GET / POST | `/pagamentos/` | Listar e registrar pagamentos |
+| PATCH | `/pagamentos/{id}/quitar` | Quitar pagamento |
 
-A lista completa e atualizada está no Swagger: `http://localhost:8000/docs`.
+A lista completa e atualizada está no Swagger: `http://localhost:8000/docs`. Para testar por lá, faça o login, copie o `access_token` e cole no botão **Authorize**.
 
 ---
 
 ## Limitações conhecidas
 
-- A proteção por perfil existe no front-end (menu e rotas). O back-end ainda não valida token, então a API pode ser chamada diretamente sem autenticação. A implementação de JWT está planejada.
 - O envio de e-mail (recuperação de senha e notificações) ainda não é real.
-- Qualquer pessoa pode se cadastrar como veterinário, pois não há verificação do registro profissional.
+- Trocar a senha pela recuperação não encerra sessões já abertas em outros navegadores: os tokens emitidos antes continuam valendo até expirar (8 horas).
+- Não há limite de pedidos de recuperação por e-mail ou por tempo.
+- Para se cadastrar como veterinário, o e-mail precisa estar na tela Veterinários (ADR 07), mas o CRMV não é verificado em nenhum órgão oficial.
+- O token não tem renovação automática: depois de 8 horas é preciso entrar de novo. Também não há "sair de todos os dispositivos" nem revogação antes do prazo, além da exclusão do usuário.
+- Excluir um tutor apaga os animais dele, mas pode deixar consultas, atendimentos e pagamentos sem vínculo (o SQLite não aplica as chaves estrangeiras por padrão).
+- Os status de consulta "confirmada" e "em atendimento" aparecem na agenda, mas nenhuma rota leva a consulta para eles.
 
 ---
 

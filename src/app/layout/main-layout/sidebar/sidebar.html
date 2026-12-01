@@ -49,6 +49,13 @@
       </a>
     }
 
+    @if (authService.podeAcessar('vacinacao')) {
+      <a routerLink="/vacinacao" routerLinkActive="active" class="menu-item">
+        <span class="icon">💉</span>
+        <span>Vacinação</span>
+      </a>
+    }
+
     @if (authService.podeAcessar('financeiro')) {
       <a routerLink="/financeiro" routerLinkActive="active" class="menu-item">
         <span class="icon">💰</span>
@@ -56,12 +63,19 @@
       </a>
     }
 
-    @if (authService.podeAcessar('notificacoes')) {
-      <a routerLink="/notificacoes" routerLinkActive="active" class="menu-item">
-        <span class="icon">🔔</span>
-        <span>Notificações</span>
-      </a>
-    }
+@if (authService.podeAcessar('notificacoes')) {
+    <a routerLink="/notificacoes" routerLinkActive="active" class="menu-item">
+      <span class="icon">🔔</span>
+      <span>Notificações</span>
+    </a>
+  }
+
+  @if (authService.podeAcessar('relatorios')) {
+    <a routerLink="/relatorios" routerLinkActive="active" class="menu-item">
+      <span class="icon">📊</span>
+      <span>Relatórios</span>
+    </a>
+  }
 
     @if (authService.podeAcessar('usuarios')) {
       <a routerLink="/usuarios" routerLinkActive="active" class="menu-item">
@@ -77,6 +91,6 @@
     <div class="user-info">
       <strong>{{ authService.usuarioLogado()?.nome }} - {{ authService.usuarioLogado()?.perfil}}</strong>
     </div>
-    <button class="btn-logout" title="Sair">➔</button>
+    <button type="button" class="btn-logout" title="Sair" aria-label="Sair" (click)="sair()">➔</button>
   </div>
 </aside>

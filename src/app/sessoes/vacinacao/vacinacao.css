@@ -1,0 +1,48 @@
+.pagina-container { padding: 24px; max-width: 1150px; margin: 0 auto; }
+
+.topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.topo h2 { margin: 0; color: #0f172a; }
+.subtitulo { margin: 4px 0 0 0; color: #64748b; font-size: 14px; }
+
+.card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px; margin-bottom: 20px; }
+.card h3 { margin: 0 0 14px 0; font-size: 16px; color: #0f766e; }
+
+.form-vacina { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.campo { display: flex; flex-direction: column; gap: 5px; }
+.campo-largo { grid-column: span 2; }
+.campo label { font-size: 13px; font-weight: 600; color: #334155; }
+.campo input, .campo select, .filtro-animal {
+  padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px;
+}
+.acoes-form { display: flex; align-items: flex-end; justify-content: flex-end; }
+
+.btn-primario { background: #0f766e; color: #fff; border: none; padding: 10px 18px; border-radius: 6px; font-weight: 600; cursor: pointer; }
+.btn-primario:disabled { background: #94a3b8; cursor: not-allowed; }
+.btn-secundario { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; padding: 8px 14px; border-radius: 6px; cursor: pointer; }
+.btn-excluir { padding: 5px 9px; border-radius: 5px; font-size: 12px; cursor: pointer; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+
+.tabela-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 12px; }
+.tabela-header h3 { margin: 0; }
+.filtro-animal { max-width: 320px; }
+
+.tabela-vetcare { width: 100%; border-collapse: collapse; font-size: 14px; }
+.tabela-vetcare th, .tabela-vetcare td { text-align: left; padding: 11px 10px; border-bottom: 1px solid #e2e8f0; }
+.tabela-vetcare th { color: #475569; font-size: 12px; text-transform: uppercase; }
+
+.badge { padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.badge-em-dia { background: #dcfce7; color: #166534; }
+.badge-proxima { background: #fef3c7; color: #92400e; }
+.badge-atrasada { background: #fee2e2; color: #991b1b; }
+.badge-sem-previsao { background: #f1f5f9; color: #475569; }
+
+.alerta { padding: 10px 14px; border-radius: 6px; margin-bottom: 16px; font-size: 14px; }
+.alerta-erro { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+.alerta-sucesso { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+
+.texto-suave { color: #64748b; }
+.estado-vazio { text-align: center; padding: 24px; color: #64748b; }
+
+@media (max-width: 800px) {
+  .form-vacina { grid-template-columns: 1fr; }
+  .campo-largo { grid-column: span 1; }
+}

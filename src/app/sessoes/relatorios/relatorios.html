@@ -1,1 +1,177 @@
-<p>relatorios works!</p>
+<div class="pagina-container">
+  <div class="topo">
+    <div>
+      <h2>Relatórios Gerenciais</h2>
+      <p class="subtitulo">Atendimentos, animais cadastrados, consultas e dados financeiros da clínica</p>
+    </div>
+    <button type="button" class="btn-secundario" (click)="exportarCsv()" [disabled]="!relatorio()">
+      Exportar CSV
+    </button>
+  </div>
+
+  <form class="card filtros" (ngSubmit)="gerar()">
+    <div class="campo">
+      <label for="inicio">De</label>
+      <input id="inicio" type="date" name="inicio" [(ngModel)]="inicio" />
+    </div>
+    <div class="campo">
+      <label for="fim">Até</label>
+      <input id="fim" type="date" name="fim" [(ngModel)]="fim" />
+    </div>
+    <div class="botoes">
+      <button type="button" class="btn-secundario" (click)="limpar()">Limpar</button>
+      <button type="submit" class="btn-primario" [disabled]="carregando()">
+        {{ carregando() ? 'Gerando...' : 'Gerar relatório' }}
+      </button>
+    </div>
+  </form>
+
+  @if (erro()) {
+    <div class="alerta alerta-erro">{{ erro() }}</div>
+  }
+
+  @if (relatorio(); as r) {
+    <p class="texto-suave gerado">
+      @if (r.inicio || r.fim) {
+        Período: {{ r.inicio ? (r.inicio | date: 'dd/MM/yyyy') : 'início' }} a {{ r.fim ? (r.fim | date: 'dd/MM/yyyy') : 'hoje' }} ·
+      } @else {
+        Todo o período ·
+      }
+      gerado em {{ r.gerado_em | date: 'dd/MM/yyyy HH:mm' }}
+    </p>
+
+    <!-- RESUMO -->
+    <div class="resumo">
+      <div class="indicador"><span>Atendimentos realizados</span><strong>{{ r.total_atendimentos }}</strong></div>
+      <div class="indicador"><span>Consultas no período</span><strong>{{ r.total_consultas }}</strong></div>
+      <div class="indicador"><span>Animais cadastrados</span><strong>{{ r.total_animais }}</strong></div>
+      <div class="indicador"><span>Vacinas aplicadas</span><strong>{{ r.total_vacinas_aplicadas }}</strong></div>
+      <div class="indicador destaque"><span>Total recebido</span><strong>{{ r.financeiro.total_recebido | currency: 'BRL' }}</strong></div>
+      <div class="indicador"><span>Pendente</span><strong>{{ r.financeiro.total_pendente | currency: 'BRL' }}</strong></div>
+      <div class="indicador"><span>Ticket médio</span><strong>{{ r.financeiro.ticket_medio | currency: 'BRL' }}</strong></div>
+    </div>
+
+    <!-- DISTRIBUIÇÕES -->
+    <div class="grade-distribuicoes">
+      <div class="card">
+        <h3>Atendimentos por veterinário</h3>
+        <ul class="lista-contagem">
+          @for (i of r.atendimentos_por_veterinario; track i.nome) {
+            <li><span>{{ i.nome }}</span><strong>{{ i.quantidade }}</strong></li>
+          } @empty { <li class="texto-suave">Sem dados no período.</li> }
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Consultas por status</h3>
+        <ul class="lista-contagem">
+          @for (i of r.consultas_por_status; track i.nome) {
+            <li><span>{{ statusRotulo(i.nome) }}</span><strong>{{ i.quantidade }}</strong></li>
+          } @empty { <li class="texto-suave">Sem dados no período.</li> }
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Animais por espécie</h3>
+        <ul class="lista-contagem">
+          @for (i of r.animais_por_especie; track i.nome) {
+            <li><span>{{ i.nome }}</span><strong>{{ i.quantidade }}</strong></li>
+          } @empty { <li class="texto-suave">Nenhum animal cadastrado.</li> }
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Recebido por forma de pagamento</h3>
+        <ul class="lista-contagem">
+          @for (i of r.financeiro.por_forma_pagamento; track i.nome) {
+            <li><span>{{ i.nome }}</span><strong>{{ i.quantidade }} pgto(s)</strong></li>
+          } @empty { <li class="texto-suave">Sem pagamentos no período.</li> }
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Vacinas por tipo</h3>
+        <ul class="lista-contagem">
+          @for (i of r.vacinas_por_tipo; track i.nome) {
+            <li><span>{{ i.nome }}</span><strong>{{ i.quantidade }}</strong></li>
+          } @empty { <li class="texto-suave">Sem vacinas no período.</li> }
+        </ul>
+      </div>
+    </div>
+
+    <!-- ATENDIMENTOS -->
+    <div class="card">
+      <h3>Atendimentos ({{ r.total_atendimentos }})</h3>
+      <div class="tabela-rolavel">
+        <table class="tabela-vetcare">
+          <thead>
+            <tr><th>Data</th><th>Animal</th><th>Tutor</th><th>Veterinário</th><th>Tipo</th><th>Diagnóstico</th></tr>
+          </thead>
+          <tbody>
+            @for (a of r.atendimentos; track a.id) {
+              <tr>
+                <td>{{ a.registrado_em | date: 'dd/MM/yyyy HH:mm' }}</td>
+                <td>{{ a.animal_nome }}</td>
+                <td>{{ a.tutor_nome }}</td>
+                <td>{{ a.veterinario_nome }}</td>
+                <td>{{ a.tipo }}</td>
+                <td>{{ a.diagnostico }}</td>
+              </tr>
+            } @empty {
+              <tr><td colspan="6" class="estado-vazio">Nenhum atendimento no período.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- CONSULTAS -->
+    <div class="card">
+      <h3>Consultas ({{ r.total_consultas }})</h3>
+      <div class="tabela-rolavel">
+        <table class="tabela-vetcare">
+          <thead>
+            <tr><th>Data</th><th>Animal</th><th>Tutor</th><th>Veterinário</th><th>Tipo</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            @for (c of r.consultas; track c.id) {
+              <tr>
+                <td>{{ c.data | date: 'dd/MM/yyyy' }}</td>
+                <td>{{ c.animal_nome }}</td>
+                <td>{{ c.tutor_nome }}</td>
+                <td>{{ c.veterinario_nome }}</td>
+                <td>{{ c.tipo }}</td>
+                <td><span [class]="'badge badge-' + c.status">{{ statusRotulo(c.status) }}</span></td>
+              </tr>
+            } @empty {
+              <tr><td colspan="6" class="estado-vazio">Nenhuma consulta no período.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ANIMAIS -->
+    <div class="card">
+      <h3>Animais cadastrados ({{ r.total_animais }})</h3>
+      <p class="texto-suave nota">Mostra o cadastro atual da clínica; o filtro de período não se aplica a esta lista.</p>
+      <div class="tabela-rolavel">
+        <table class="tabela-vetcare">
+          <thead>
+            <tr><th>Nome</th><th>Espécie</th><th>Raça</th><th>Tutor</th></tr>
+          </thead>
+          <tbody>
+            @for (a of r.animais; track a.id) {
+              <tr>
+                <td><strong>{{ a.nome }}</strong></td>
+                <td>{{ a.especie }}</td>
+                <td>{{ a.raca || '-' }}</td>
+                <td>{{ a.tutor_nome }}</td>
+              </tr>
+            } @empty {
+              <tr><td colspan="4" class="estado-vazio">Nenhum animal cadastrado.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  } @else if (carregando()) {
+    <div class="estado-vazio">Gerando relatório...</div>
+  }
+</div>
