@@ -49,3 +49,32 @@ class PagamentoOut(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+class ResumoFormaPagamento(BaseModel):
+    forma_pagamento: str
+    quantidade: int
+    total: float
+    percentual: float
+
+
+class EvolucaoDiariaItem(BaseModel):
+    data: date
+    valor_recebido: float
+    qtd_atendimentos: int
+
+
+class DashboardFinanceiroOut(BaseModel):
+    inicio: Optional[date] = None
+    fim: Optional[date] = None
+    total_recebido: float
+    total_pendente: float
+    qtd_pagamentos_pagos: int
+    qtd_pagamentos_pendentes: int
+    qtd_atendimentos_realizados: int
+    qtd_consultas_periodo: int
+    qtd_consultas_aguardando: int
+    ticket_medio: float
+    por_forma_pagamento: list[ResumoFormaPagamento]
+    evolucao_diaria: list[EvolucaoDiariaItem]
+    ultimos_pagamentos: list[PagamentoOut]

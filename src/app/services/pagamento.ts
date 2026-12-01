@@ -35,6 +35,35 @@ export interface ConsultaResumo {
   tutor_nome: string;
 }
 
+export interface ResumoFormaPagamento {
+  forma_pagamento: string;
+  quantidade: number;
+  total: number;
+  percentual: number;
+}
+
+export interface EvolucaoDiariaItem {
+  data: string;
+  valor_recebido: number;
+  qtd_atendimentos: number;
+}
+
+export interface DashboardFinanceiroOut {
+  inicio: string | null;
+  fim: string | null;
+  total_recebido: number;
+  total_pendente: number;
+  qtd_pagamentos_pagos: number;
+  qtd_pagamentos_pendentes: number;
+  qtd_atendimentos_realizados: number;
+  qtd_consultas_periodo: number;
+  qtd_consultas_aguardando: number;
+  ticket_medio: number;
+  por_forma_pagamento: ResumoFormaPagamento[];
+  evolucao_diaria: EvolucaoDiariaItem[];
+  ultimos_pagamentos: PagamentoOut[];
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -57,6 +86,14 @@ export class PagamentoService {
 
   quitar(id: number): Observable<PagamentoOut> {
     return this.http.patch<PagamentoOut>(`${this.apiUrl}/${id}/quitar`, {});
+  }
+
+  obterDashboard(inicio?: string, fim?: string): Observable<DashboardFinanceiroOut> {
+    const params: string[] = [];
+    if (inicio) params.push(`inicio=${inicio}`);
+    if (fim) params.push(`fim=${fim}`);
+    const query = params.length > 0 ? `?${params.join('&')}` : '';
+    return this.http.get<DashboardFinanceiroOut>(`${this.apiUrl}/dashboard${query}`);
   }
 
   remover(id: number): Observable<{ mensagem: string }> {
