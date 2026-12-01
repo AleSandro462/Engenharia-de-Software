@@ -1,10 +1,23 @@
+from typing import Literal, Optional
+
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
+
+Perfil = Literal["administrador", "recepcionista", "veterinario"]
 
 
 class UsuarioCreate(BaseModel):
-    nome: str
+    nome: str = Field(min_length=1, max_length=120)
     email: EmailStr
     senha: str = Field(min_length=6, max_length=72)
+
+
+class UsuarioUpdate(BaseModel):
+    """Alteração feita pelo administrador. Campos omitidos não mudam."""
+    nome: Optional[str] = Field(default=None, min_length=1, max_length=120)
+    email: Optional[EmailStr] = None
+    perfil: Optional[Perfil] = None
+    # Senha só muda se for informada
+    senha: Optional[str] = Field(default=None, min_length=6, max_length=72)
 
 
 class UsuarioLogin(BaseModel):

@@ -95,11 +95,13 @@ O sistema abre em `http://localhost:4200`.
 
 | Perfil | Como é criado | Acesso |
 |---|---|---|
-| Administrador | Criado automaticamente pelo sistema (único) | Todas as telas |
-| Recepcionista | Escolhido pelo usuário no cadastro | Todas as telas, por enquanto |
-| Veterinário | Escolhido pelo usuário no cadastro | Apenas Agenda, Atendimentos e Prontuários |
+| Administrador | Criado automaticamente na primeira execução (`admin@vetcare.com` / `321321`) ou promovido por outro administrador | Todas as telas, inclusive Usuários |
+| Recepcionista | Perfil padrão de quem se cadastra | Todas as telas, exceto Usuários |
+| Veterinário | Automático quando o e-mail já está cadastrado na tela de Veterinários (ADR 07) | Apenas Agenda, Atendimentos e Prontuários |
 
-- O cadastro pela tela aceita somente os perfis recepcionista e veterinário. Tentar criar um administrador pela API é recusado.
+- O cadastro nunca cria administrador. Só um administrador pode mudar o perfil de alguém, pela tela Usuários.
+- O perfil Veterinário exige um veterinário cadastrado com o mesmo e-mail.
+- O sistema não deixa excluir nem rebaixar o único administrador, e a tela não deixa o usuário logado excluir a própria conta.
 - As credenciais da conta de administrador ficam definidas no `main.py` do back-end. Altere a senha padrão antes de usar o sistema fora do ambiente de desenvolvimento.
 - As senhas são armazenadas com hash e salt (PBKDF2), nunca em texto puro.
 
@@ -109,7 +111,7 @@ O sistema abre em `http://localhost:4200`.
 
 | REQ | Requisito | Prioridade | Situação |
 |---|---|---|---|
-| 01 | Manter Usuário | Alta | Parcial (cadastro) |
+| 01 | Manter Usuário | Alta | Concluído |
 | 02 | Autenticar Usuário | Alta | Parcial (login sem token) |
 | 03 | Recuperar Senha | Média | Concluído |
 | 04 | Manter Tutor | Alta | Back-end pronto, tela em andamento |
@@ -142,7 +144,8 @@ A resposta do sistema é a mesma para e-mails cadastrados e não cadastrados, pa
 
 | Método | Rota | Descrição |
 |---|---|---|
-| POST | `/usuarios/` | Cadastrar usuário |
+| GET / POST | `/usuarios/` | Listar e cadastrar usuários |
+| GET / PUT / DELETE | `/usuarios/{id}` | Consultar, alterar e excluir usuário |
 | POST | `/usuarios/login` | Login |
 | POST | `/usuarios/recuperar-senha` | Solicitar recuperação de senha |
 | POST | `/usuarios/redefinir-senha` | Definir nova senha com o token |

@@ -55,6 +55,13 @@
         <span>Financeiro</span>
       </a>
     }
+
+    @if (authService.podeAcessar('usuarios')) {
+      <a routerLink="/usuarios" routerLinkActive="active" class="menu-item">
+        <span class="icon">👤</span>
+        <span>Usuários</span>
+      </a>
+    }
   </nav>
 
   <!-- Card do Perfil no Rodapé da Sidebar -->

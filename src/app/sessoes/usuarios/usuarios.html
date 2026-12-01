@@ -1,1 +1,120 @@
-<p>usuarios works!</p>
+<h2>Usuários</h2>
+
+@if (erro()) {
+  <p class="msg erro">{{ erro() }}</p>
+}
+@if (sucesso()) {
+  <p class="msg sucesso">{{ sucesso() }}</p>
+}
+
+<form class="card" (ngSubmit)="salvar()" #usuarioForm="ngForm">
+  <h3>{{ editandoId() !== null ? 'Editar usuário' : 'Novo usuário' }}</h3>
+
+  <div class="grid">
+    <div class="campo">
+      <label for="nome">Nome</label>
+      <input id="nome" type="text" name="nome" [(ngModel)]="form.nome" required maxlength="120" />
+    </div>
+
+    <div class="campo">
+      <label for="email">E-mail</label>
+      <input id="email" type="email" name="email" [(ngModel)]="form.email" required email />
+    </div>
+
+    @if (editandoId() !== null) {
+      <div class="campo">
+        <label for="perfil">Perfil</label>
+        <select id="perfil" name="perfil" [(ngModel)]="form.perfil" required>
+          @for (p of perfis; track p.valor) {
+            <option [value]="p.valor">{{ p.rotulo }}</option>
+          }
+        </select>
+      </div>
+    }
+
+    <div class="campo">
+      <label for="senha">
+        {{ editandoId() !== null ? 'Nova senha (deixe em branco para manter)' : 'Senha' }}
+      </label>
+      <input
+        id="senha"
+        type="password"
+        name="senha"
+        [(ngModel)]="form.senha"
+        [required]="editandoId() === null"
+        minlength="6"
+        maxlength="72"
+        autocomplete="new-password"
+      />
+    </div>
+  </div>
+
+  @if (editandoId() === null) {
+    <p class="dica">
+      O perfil é definido automaticamente: Veterinário, se o e-mail já estiver cadastrado na tela de
+      Veterinários; Recepcionista, nos demais casos. Ele pode ser alterado depois, em Editar.
+    </p>
+  } @else if (form.perfil === 'veterinario') {
+    <p class="dica">O perfil Veterinário exige um veterinário cadastrado com o mesmo e-mail.</p>
+  }
+
+  <div class="acoes">
+    <button type="submit" [disabled]="usuarioForm.invalid">
+      {{ editandoId() !== null ? 'Atualizar' : 'Cadastrar' }}
+    </button>
+
+    @if (editandoId() !== null) {
+      <button type="button" (click)="cancelarEdicao()">Cancelar</button>
+    }
+  </div>
+</form>
+
+<div class="busca">
+  <input
+    type="search"
+    name="filtro"
+    placeholder="Buscar por nome ou e-mail"
+    [(ngModel)]="filtro"
+    aria-label="Buscar usuário"
+  />
+</div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Nome</th>
+      <th>E-mail</th>
+      <th>Perfil</th>
+      <th>Ações</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (u of usuariosFiltrados(); track u.id) {
+      <tr>
+        <td>
+          {{ u.nome }}
+          @if (ehUsuarioLogado(u.id)) {
+            <span class="voce">(você)</span>
+          }
+        </td>
+        <td>{{ u.email }}</td>
+        <td><span class="perfil" [attr.data-perfil]="u.perfil">{{ rotuloPerfil(u.perfil) }}</span></td>
+        <td>
+          <button type="button" (click)="editar(u)">Editar</button>
+          <button
+            type="button"
+            (click)="excluir(u)"
+            [disabled]="ehUsuarioLogado(u.id)"
+            [title]="ehUsuarioLogado(u.id) ? 'Você não pode excluir a própria conta' : ''"
+          >
+            Excluir
+          </button>
+        </td>
+      </tr>
+    } @empty {
+      <tr>
+        <td colspan="4">Nenhum usuário encontrado.</td>
+      </tr>
+    }
+  </tbody>
+</table>
