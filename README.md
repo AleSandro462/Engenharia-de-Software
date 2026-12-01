@@ -125,7 +125,7 @@ O sistema abre em `http://localhost:4200`.
 
 ## Requisitos funcionais
 
-Levantamento feito a partir do código em 01/12/2026: **13 concluídos, 1 parcial e 3 pendentes** de 17.
+Levantamento feito a partir do código em 01/12/2026: **14 concluídos e 3 pendentes** de 17.
 
 | REQ | Requisito | Prioridade | Situação | O que falta |
 |---|---|---|---|---|
