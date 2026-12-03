@@ -103,6 +103,6 @@
   background: none;
   border: none;
   cursor: pointer;
-  color: var(--text-muted);
+  color: red;
   font-size: 16px;
 }
