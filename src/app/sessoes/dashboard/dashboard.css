@@ -114,10 +114,9 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 600;
   color: #64748b;
-  letter-spacing: 0.4px;
 }
 
 .icon-box {
@@ -132,14 +131,17 @@
 
 .icon-green {
   background: #dcfce7;
+  color: #15803d;
 }
 
 .icon-teal {
   background: #ccfbf1;
+  color: #0f766e;
 }
 
 .icon-blue {
   background: #dbeafe;
+  color: #1d4ed8;
 }
 
 .card-value {

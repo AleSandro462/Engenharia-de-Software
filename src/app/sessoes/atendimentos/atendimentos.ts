@@ -39,9 +39,16 @@ function deIso(iso: string): Date {
   return new Date(`${iso}T00:00:00`);
 }
 
+/** "quinta-feira, 3 de dezembro" -> "Quinta-feira, 3 de dezembro" */
+function porExtenso(iso: string): string {
+  const texto = deIso(iso).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
+}
+import { Icone } from '../../layout/icone/icone';
+
 @Component({
   selector: 'app-atendimentos',
-  imports: [FormsModule, DatePipe, NgTemplateOutlet],
+  imports: [FormsModule, DatePipe, NgTemplateOutlet, Icone],
   styleUrl: './atendimentos.css',
   templateUrl: './atendimentos.html',
 })
@@ -99,7 +106,7 @@ export class Atendimentos implements OnInit {
   });
 
   dataPorExtenso = computed(() =>
-    deIso(this.hoje()).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })
+    porExtenso(this.hoje())
   );
 
   carregando = signal(false);
@@ -189,8 +196,8 @@ export class Atendimentos implements OnInit {
   private tituloDoDia(iso: string): string {
     const amanha = new Date(deIso(this.hoje()));
     amanha.setDate(amanha.getDate() + 1);
-    const texto = deIso(iso).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
-    return iso === isoLocal(amanha) ? `Amanhã · ${texto}` : texto;
+    const texto = porExtenso(iso);
+    return iso === isoLocal(amanha) ? `Amanhã · ${texto.charAt(0).toLowerCase()}${texto.slice(1)}` : texto;
   }
 
   iniciarAtendimento(consulta: ConsultaPendente) {

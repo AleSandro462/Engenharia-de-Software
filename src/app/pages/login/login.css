@@ -139,3 +139,19 @@ button[type="submit"]:disabled {
   background-color: #a5d6a7;
   cursor: not-allowed;
 }
+/* Link "Esqueci minha senha" com a cor do sistema, e não o azul padrão */
+.footer-link {
+  margin-bottom: 4px;
+  text-align: right;
+}
+
+.footer-link a {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--primary, #0d7a5f);
+  text-decoration: none;
+}
+
+.footer-link a:hover {
+  text-decoration: underline;
+}

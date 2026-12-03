@@ -4,9 +4,11 @@ import { filter } from 'rxjs';
 import { NotificacaoService } from '../../../services/notificacao';
 import { AuthService } from '../../../services/auth';
 import { classeAvatar, iniciais, rotuloPerfil } from '../avatar';
+import { paginaDaUrl } from '../menu';
+import { Icone } from '../../icone/icone';
 
 @Component({
-  imports: [],
+  imports: [Icone],
   selector: 'app-header',
   styleUrl: './header.css',
   templateUrl: './header.html',
@@ -18,6 +20,7 @@ export class Header implements OnInit {
 
   usuario = this.authService.usuarioLogado;
   menuAberto = signal(false);
+  pagina = signal(paginaDaUrl(this.router.url));
 
   readonly iniciais = iniciais;
   readonly rotuloPerfil = rotuloPerfil;
@@ -27,8 +30,9 @@ export class Header implements OnInit {
     this.notificacaoService.atualizarContador();
 
     this.router.events
-      .pipe(filter((event) => event instanceof NavigationEnd))
-      .subscribe(() => {
+      .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
+      .subscribe((evento) => {
+        this.pagina.set(paginaDaUrl(evento.urlAfterRedirects));
         this.menuAberto.set(false);
         this.notificacaoService.atualizarContador();
       });
@@ -37,6 +41,14 @@ export class Header implements OnInit {
   @HostListener('window:focus')
   aoFocarJanela(): void {
     this.notificacaoService.atualizarContador();
+  }
+
+  podeAgendar(): boolean {
+    return this.authService.podeAcessar('agenda');
+  }
+
+  podeVerNotificacoes(): boolean {
+    return this.authService.podeAcessar('notificacoes');
   }
 
   /** Fecha o menu do perfil ao clicar fora dele ou apertar Esc. */

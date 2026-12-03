@@ -37,7 +37,7 @@
       <span>{{ sucesso() }}</span>
       @if (ultimaReceitaEmitida().length > 0) {
         <button type="button" class="btn-primario btn-sm" (click)="imprimirUltimaReceita()">
-          🖨️ Imprimir Receita
+          <app-icone nome="impressora" [tamanho]="14" /> Imprimir receita
         </button>
       }
     </div>

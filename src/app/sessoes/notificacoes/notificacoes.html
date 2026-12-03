@@ -21,7 +21,7 @@
   <!-- 1. CONSULTAS AGENDADAS -->
   <div class="card">
     <div class="card-titulo">
-      <h3>📅 Consultas Agendadas</h3>
+      <h3><app-icone nome="agenda" [tamanho]="17" /> Consultas agendadas</h3>
       <span class="contador-pill">{{ consultasAgendadas().length }} consulta(s)</span>
     </div>
 
@@ -61,7 +61,7 @@
             </td>
             <td class="acoes-linha">
               <button type="button" class="btn-zap" (click)="abrirZapConsulta(c)">
-                📲 WhatsApp
+                <app-icone nome="mensagem" [tamanho]="14" /> WhatsApp
               </button>
 
               <label class="check-avisado" [class.marcado]="c.ja_notificada">
@@ -88,7 +88,7 @@
   <!-- 2. DATAS PREVISTAS PARA VACINAÇÃO -->
   <div class="card">
     <div class="card-titulo">
-      <h3>💉 Datas Previstas para Vacinação</h3>
+      <h3><app-icone nome="vacina" [tamanho]="17" /> Datas previstas para vacinação</h3>
       <span class="contador-pill">{{ vacinacoes().length }} registro(s)</span>
     </div>
 
@@ -172,7 +172,7 @@
             </td>
             <td class="acoes-linha">
               <button type="button" class="btn-zap" (click)="abrirZapVacinacao(v)">
-                📲 WhatsApp
+                <app-icone nome="mensagem" [tamanho]="14" /> WhatsApp
               </button>
 
               <label class="check-avisado" [class.marcado]="v.status === 'enviada'">

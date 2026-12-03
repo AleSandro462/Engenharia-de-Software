@@ -40,6 +40,9 @@
 }
 
 .card-titulo h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 0;
   font-size: 16px;
   color: #0f766e;
@@ -133,10 +136,15 @@
 }
 
 .acoes-linha {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
+  white-space: nowrap;
+}
+
+.acoes-linha > * {
+  vertical-align: middle;
+}
+
+.acoes-linha > * + * {
+  margin-left: 8px;
 }
 
 .btn-primario {
@@ -164,6 +172,9 @@
 }
 
 .btn-zap {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   padding: 5px 10px;
   border-radius: 5px;
   font-size: 12px;

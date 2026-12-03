@@ -5,10 +5,11 @@ import { ProntuarioService } from '../../services/prontuario';
 import { AnimalBusca, ProntuarioOut } from './prontuarios.model';
 import { PrescricaoOut, PrescricaoService } from '../../services/prescricao';
 import { AuthService } from '../../services/auth';
+import { Icone } from '../../layout/icone/icone';
 
 @Component({
   selector: 'app-prontuarios',
-  imports: [FormsModule, DatePipe],
+  imports: [FormsModule, DatePipe, Icone],
   styleUrl: './prontuarios.css',
   templateUrl: './prontuarios.html',
 })

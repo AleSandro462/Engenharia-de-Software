@@ -6,10 +6,11 @@ import {
   PagamentoOut,
   PagamentoService,
 } from '../../services/pagamento';
+import { Icone } from '../../layout/icone/icone';
 
 @Component({
   selector: 'app-financeiro',
-  imports: [FormsModule, CurrencyPipe, DatePipe],
+  imports: [FormsModule, CurrencyPipe, DatePipe, Icone],
   styleUrl: './financeiro.css',
   templateUrl: './financeiro.html',
 })

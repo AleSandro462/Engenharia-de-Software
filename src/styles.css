@@ -2,7 +2,7 @@
 :root {
   --primary: #0d7a5f;           /* Verde escuro dos botões e destaques */
   --primary-light: #e6f4f1;     /* Fundo verde claro do item ativo */
-  --bg-app: #f4f5f8;            /* Fundo principal da página */
+  --bg-app: #f6f7f9;            /* Fundo principal da página */
   --bg-card: #ffffff;           /* Fundo dos cartões e sidebar */
   --text-main: #1f2937;         /* Cor do texto principal */
   --text-muted: #6b7280;        /* Cor dos textos secundários/subtítulos */
@@ -11,10 +11,29 @@
 
 body {
   margin: 0;
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
   background-color: var(--bg-app);
   color: var(--text-main);
+  -webkit-font-smoothing: antialiased;
 }
+
+/* Campos e botões usam a fonte do sistema, e não a padrão do navegador */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: #c7eadf;
+}
+
 /* Avatar do usuário logado (header e sidebar): iniciais com a cor do perfil */
 .avatar {
   display: inline-flex;

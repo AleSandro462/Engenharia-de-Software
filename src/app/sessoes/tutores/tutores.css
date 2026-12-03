@@ -1,6 +1,17 @@
 :host {
   display: block;
-  padding: 24px;
+  padding: 1.75rem 1.5rem;
+}
+
+.topo h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.topo input[type='search'] {
+  width: 260px;
 }
 
 .tabela-wrapper {
@@ -210,4 +221,49 @@ button:hover {
   border-radius: 6px;
   border: 1px solid #f5c2c7;
   margin-top: 12px;
+}
+/* Ações da linha mais discretas: parecem links até passar o mouse */
+.linha-tutor .botoes button {
+  padding: 6px 10px;
+  border-color: transparent;
+  background: transparent;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.linha-tutor .botoes button:hover {
+  background: var(--primary-light);
+}
+
+.linha-tutor .botoes .btn-perigo {
+  color: #b42318;
+}
+
+.linha-tutor .botoes .btn-perigo:hover {
+  background: #fef2f2;
+}
+
+.linha-tutor .botoes .btn-animais {
+  color: #475569;
+}
+
+.linha-tutor .botoes .btn-animais.aberto {
+  background: var(--primary-light);
+  color: var(--primary);
+}
+
+.linha-tutor td {
+  font-size: 0.9rem;
+}
+
+.linha-tutor td:nth-child(n + 2):nth-child(-n + 4) {
+  color: #64748b;
+}
+
+/* A célula de ações continua table-cell, senão a borda da linha fica torta */
+td.botoes {
+  display: table-cell;
+  text-align: right;
+  white-space: nowrap;
 }

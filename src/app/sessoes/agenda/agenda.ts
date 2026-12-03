@@ -71,9 +71,10 @@ const formVazio = (): FormAgendamento => ({
   tipo: 'Consulta',
   observacoes: '',
 });
+import { Icone } from '../../layout/icone/icone';
 
 @Component({
-  imports: [FormsModule],
+  imports: [FormsModule, Icone],
   selector: 'app-agenda',
   styleUrl: './agenda.css',
   templateUrl: './agenda.html',

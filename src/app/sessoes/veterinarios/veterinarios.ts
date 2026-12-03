@@ -6,7 +6,7 @@ import { Veterinario } from './veterinarios.model';
 @Component({
   selector: 'app-veterinarios',
   imports: [FormsModule],
-  styleUrl: './veterinarios.css',
+  styleUrl: '../pagina-cadastro.css',
   templateUrl: './veterinarios.html',
 })
 export class Veterinarios implements OnInit {

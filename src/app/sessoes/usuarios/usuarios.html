@@ -1,13 +1,16 @@
-<h2>Usuários</h2>
+<div class="topo">
+  <h2>Usuários</h2>
+  <p class="subtitulo">Contas de acesso ao sistema e o perfil de cada pessoa.</p>
+</div>
 
 @if (erro()) {
-  <p class="msg erro">{{ erro() }}</p>
+  <p class="alerta alerta-erro">{{ erro() }}</p>
 }
 @if (sucesso()) {
-  <p class="msg sucesso">{{ sucesso() }}</p>
+  <p class="alerta alerta-sucesso">{{ sucesso() }}</p>
 }
 
-<form class="card" (ngSubmit)="salvar()" #usuarioForm="ngForm">
+<form class="card form-card" (ngSubmit)="salvar()" #usuarioForm="ngForm">
   <h3>{{ editandoId() !== null ? 'Editar usuário' : 'Novo usuário' }}</h3>
 
   <div class="grid">
@@ -59,13 +62,12 @@
   }
 
   <div class="acoes">
-    <button type="submit" [disabled]="usuarioForm.invalid">
-      {{ editandoId() !== null ? 'Atualizar' : 'Cadastrar' }}
-    </button>
-
     @if (editandoId() !== null) {
-      <button type="button" (click)="cancelarEdicao()">Cancelar</button>
+      <button type="button" class="btn btn-secundario" (click)="cancelarEdicao()">Cancelar</button>
     }
+    <button type="submit" class="btn btn-primario" [disabled]="usuarioForm.invalid">
+      {{ editandoId() !== null ? 'Salvar alterações' : 'Cadastrar' }}
+    </button>
   </div>
 </form>
 
@@ -79,30 +81,32 @@
   />
 </div>
 
+<div class="card tabela-card">
 <table>
   <thead>
     <tr>
       <th>Nome</th>
       <th>E-mail</th>
       <th>Perfil</th>
-      <th>Ações</th>
+      <th class="col-acoes"></th>
     </tr>
   </thead>
   <tbody>
     @for (u of usuariosFiltrados(); track u.id) {
-      <tr>
+      <tr [class.editando]="editandoId() === u.id">
         <td>
-          {{ u.nome }}
+          <strong>{{ u.nome }}</strong>
           @if (ehUsuarioLogado(u.id)) {
             <span class="voce">(você)</span>
           }
         </td>
-        <td>{{ u.email }}</td>
+        <td class="suave">{{ u.email }}</td>
         <td><span class="perfil" [attr.data-perfil]="u.perfil">{{ rotuloPerfil(u.perfil) }}</span></td>
-        <td>
-          <button type="button" (click)="editar(u)">Editar</button>
+        <td class="col-acoes">
+          <button type="button" class="btn-link" (click)="editar(u)">Editar</button>
           <button
             type="button"
+            class="btn-link btn-link-perigo"
             (click)="excluir(u)"
             [disabled]="ehUsuarioLogado(u.id)"
             [title]="ehUsuarioLogado(u.id) ? 'Você não pode excluir a própria conta' : ''"
@@ -113,8 +117,9 @@
       </tr>
     } @empty {
       <tr>
-        <td colspan="4">Nenhum usuário encontrado.</td>
+        <td colspan="4" class="vazio">Nenhum usuário encontrado.</td>
       </tr>
     }
   </tbody>
 </table>
+</div>

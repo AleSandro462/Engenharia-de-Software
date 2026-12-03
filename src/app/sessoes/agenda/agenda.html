@@ -151,7 +151,7 @@
             </div>
           </div>
           <div class="tutor-linha">
-            <span class="tutor-ico" aria-hidden="true">👤</span>
+            <span class="tutor-ico" aria-hidden="true"><app-icone nome="usuario" [tamanho]="18" style="color:#0d7a5f" /></span>
             <div class="tutor-info">
               <strong>{{ c.tutor_nome }}</strong>
               @if (tutor()?.email) {
@@ -162,10 +162,10 @@
             </div>
             <div class="tutor-acoes">
               @if (tutor()?.email) {
-                <a class="acao-contato" [href]="'mailto:' + tutor()?.email" aria-label="Enviar e-mail ao tutor" title="Enviar e-mail">💬</a>
+                <a class="acao-contato" [href]="'mailto:' + tutor()?.email" aria-label="Enviar e-mail ao tutor" title="Enviar e-mail"><app-icone nome="email" [tamanho]="16" style="color:#0d7a5f" /></a>
               }
               @if (tutor()?.telefone) {
-                <a class="acao-contato" [href]="'tel:' + tutor()?.telefone" aria-label="Ligar para o tutor" title="Ligar">📞</a>
+                <a class="acao-contato" [href]="'tel:' + tutor()?.telefone" aria-label="Ligar para o tutor" title="Ligar"><app-icone nome="telefone" [tamanho]="16" style="color:#0d7a5f" /></a>
               }
             </div>
           </div>
@@ -174,7 +174,7 @@
         <h3>Agendamento</h3>
         <div class="card-agendamento">
           <div class="vet-linha">
-            <span class="vet-ico" aria-hidden="true">🩺</span>
+            <span class="vet-ico" aria-hidden="true"><app-icone nome="estetoscopio" [tamanho]="18" style="color:#0d7a5f" /></span>
             <div>
               <strong>{{ nomeVeterinario(c.veterinario_id) }}</strong>
               @if (veterinario(c.veterinario_id); as v) {
@@ -224,7 +224,7 @@
   <div class="overlay" (click)="fecharNovo()">
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="titulo-novo" (click)="$event.stopPropagation()">
       <div class="modal-topo">
-        <span class="modal-icone" aria-hidden="true">📅</span>
+        <span class="modal-icone" aria-hidden="true"><app-icone nome="agenda" [tamanho]="22" style="color:#0d7a5f" /></span>
         <div>
           <h2 id="titulo-novo">Novo agendamento</h2>
           <p>Escolha o tutor, o animal e um horário disponível.</p>

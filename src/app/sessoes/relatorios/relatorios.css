@@ -21,10 +21,10 @@
 .gerado { margin: 0 0 12px 0; font-size: 13px; }
 .nota { margin: -6px 0 12px 0; font-size: 13px; }
 
-.resumo { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 20px; }
+.resumo { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 12px; margin-bottom: 20px; }
 .indicador { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
-.indicador span { font-size: 12px; color: #64748b; text-transform: uppercase; }
-.indicador strong { font-size: 22px; color: #0f172a; }
+.indicador span { font-size: 13px; color: #64748b; }
+.indicador strong { font-size: 20px; color: #0f172a; white-space: nowrap; }
 .indicador.destaque { background: #f0fdfa; border-color: #99f6e4; }
 .indicador.destaque strong { color: #0f766e; }
 

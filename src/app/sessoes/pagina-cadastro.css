@@ -1,0 +1,258 @@
+/* Visual comum das telas de cadastro simples (Veterinários e Usuários):
+   cabeçalho, formulário em card e tabela em card. */
+:host {
+  display: block;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1.75rem 1.5rem;
+}
+
+.topo {
+  margin-bottom: 1.25rem;
+}
+
+.topo h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.subtitulo {
+  margin: 0.25rem 0 0;
+  font-size: 0.9rem;
+  color: #64748b;
+}
+
+.alerta {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.alerta-erro {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+}
+
+.alerta-sucesso {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #15803d;
+}
+
+.card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+/* Formulário */
+.form-card {
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.form-card h3 {
+  margin: 0 0 1rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.campo label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #334155;
+}
+
+.opcional {
+  font-weight: 400;
+  color: #94a3b8;
+}
+
+.campo input,
+.campo select,
+.busca input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  font-size: 0.9rem;
+  color: #0f172a;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.campo input::placeholder,
+.busca input::placeholder {
+  color: #94a3b8;
+}
+
+.campo input:focus,
+.campo select:focus,
+.busca input:focus {
+  outline: none;
+  border-color: #047857;
+  box-shadow: 0 0 0 3px rgba(4, 120, 87, 0.12);
+}
+
+.dica {
+  margin: 1rem 0 0;
+  font-size: 0.82rem;
+  color: #64748b;
+}
+
+.acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-top: 1.25rem;
+}
+
+/* Botões */
+.btn {
+  padding: 0.6rem 1.15rem;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-primario {
+  border: 1px solid #047857;
+  background: #047857;
+  color: #ffffff;
+}
+
+.btn-primario:hover:not(:disabled) {
+  background: #065f46;
+}
+
+.btn-secundario {
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+}
+
+.btn-secundario:hover {
+  background: #f8fafc;
+}
+
+.btn-link {
+  padding: 0.35rem 0.6rem;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #047857;
+  cursor: pointer;
+}
+
+.btn-link:hover:not(:disabled) {
+  background: #ecfdf5;
+}
+
+.btn-link-perigo {
+  color: #b91c1c;
+}
+
+.btn-link-perigo:hover:not(:disabled) {
+  background: #fef2f2;
+}
+
+.btn-link:disabled {
+  color: #cbd5e1;
+  cursor: not-allowed;
+}
+
+/* Tabela */
+.tabela-card {
+  overflow: hidden;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th {
+  padding: 0.75rem 1.25rem;
+  background: #f8fafc;
+  border-bottom: 1px solid #e5e7eb;
+  text-align: left;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+td {
+  padding: 0.85rem 1.25rem;
+  border-bottom: 1px solid #f1f5f9;
+  font-size: 0.9rem;
+  color: #1e293b;
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+tbody tr:hover {
+  background: #f8fafc;
+}
+
+tr.editando {
+  background: #ecfdf5;
+}
+
+.col-acoes {
+  width: 1%;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.suave {
+  color: #64748b;
+}
+
+.selo {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.vazio {
+  padding: 2.5rem 1rem;
+  text-align: center;
+  color: #64748b;
+}

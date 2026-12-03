@@ -1,81 +1,91 @@
-<h2>Veterinários</h2>
+<div class="topo">
+  <h2>Veterinários</h2>
+  <p class="subtitulo">Cadastre a equipe clínica. O e-mail liga o veterinário ao usuário de acesso.</p>
+</div>
 
 @if (erro()) {
-  <p style="color: red;">{{ erro() }}</p>
+  <p class="alerta alerta-erro">{{ erro() }}</p>
 }
 @if (sucesso()) {
-  <p style="color: green;">{{ sucesso() }}</p>
+  <p class="alerta alerta-sucesso">{{ sucesso() }}</p>
 }
 
-<form class="card" (ngSubmit)="salvar()" #vetForm="ngForm">
+<form class="card form-card" (ngSubmit)="salvar()" #vetForm="ngForm">
+  <h3>{{ editandoId() !== null ? 'Editar veterinário' : 'Novo veterinário' }}</h3>
+
   <div class="grid">
     <div class="campo">
       <label for="nome">Nome</label>
-      <input id="nome" type="text" name="nome" [(ngModel)]="form.nome" required />
+      <input id="nome" type="text" name="nome" [(ngModel)]="form.nome" required placeholder="Ex.: Dra. Ana Lima" />
     </div>
 
     <div class="campo">
       <label for="crmv">CRMV</label>
-      <input id="crmv" type="text" name="crmv" [(ngModel)]="form.crmv" required />
+      <input id="crmv" type="text" name="crmv" [(ngModel)]="form.crmv" required placeholder="Ex.: CRMV-BA 01234" />
     </div>
 
     <div class="campo">
       <label for="telefone">Telefone</label>
-      <input id="telefone" type="text" name="telefone" [(ngModel)]="form.telefone" required />
+      <input id="telefone" type="text" name="telefone" [(ngModel)]="form.telefone" required placeholder="(71) 98888-0000" />
     </div>
 
     <div class="campo">
       <label for="email">E-mail</label>
-      <input id="email" type="email" name="email" [(ngModel)]="form.email" required />
+      <input id="email" type="email" name="email" [(ngModel)]="form.email" required placeholder="nome@vetcare.com" />
     </div>
 
     <div class="campo">
-      <label for="especialidade">Especialidade (opcional)</label>
-      <input id="especialidade" type="text" name="especialidade" [(ngModel)]="form.especialidade" />
+      <label for="especialidade">Especialidade <span class="opcional">(opcional)</span></label>
+      <input id="especialidade" type="text" name="especialidade" [(ngModel)]="form.especialidade" placeholder="Ex.: Clínica geral" />
     </div>
   </div>
 
   <div class="acoes">
-    <button type="submit" [disabled]="vetForm.invalid">
-      {{ editandoId() !== null ? 'Atualizar' : 'Cadastrar' }}
-    </button>
-
     @if (editandoId() !== null) {
-      <button type="button" (click)="cancelarEdicao()">Cancelar</button>
+      <button type="button" class="btn btn-secundario" (click)="cancelarEdicao()">Cancelar</button>
     }
+    <button type="submit" class="btn btn-primario" [disabled]="vetForm.invalid">
+      {{ editandoId() !== null ? 'Salvar alterações' : 'Cadastrar' }}
+    </button>
   </div>
 </form>
 
-
-
-<table>
-  <thead>
-    <tr>
-      <th>Nome</th>
-      <th>CRMV</th>
-      <th>Telefone</th>
-      <th>E-mail</th>
-      <th>Especialidade</th>
-      <th>Ações</th>
-    </tr>
-  </thead>
-  <tbody>
-    @for (v of veterinarios(); track v.id) {
+<div class="card tabela-card">
+  <table>
+    <thead>
       <tr>
-        <td>{{ v.nome }}</td>
-        <td>{{ v.crmv }}</td>
-        <td>{{ v.telefone || '-' }}</td>
-        <td>{{ v.email }}</td>
-        <td>{{ v.especialidade || '-' }}</td>
-        <td>
-          <button type="button" (click)="editar(v)">Editar</button>
-          <button type="button" (click)="excluir(v.id)">Excluir</button>
-        </td>
+        <th>Nome</th>
+        <th>CRMV</th>
+        <th>Telefone</th>
+        <th>E-mail</th>
+        <th>Especialidade</th>
+        <th class="col-acoes"></th>
       </tr>
-    } @empty {
-      <tr>
-        <td colspan="6">Nenhum veterinário cadastrado.</td>
-      </tr>
-    }
-  </tbody>
-</table>
+    </thead>
+    <tbody>
+      @for (v of veterinarios(); track v.id) {
+        <tr [class.editando]="editandoId() === v.id">
+          <td><strong>{{ v.nome }}</strong></td>
+          <td class="suave">{{ v.crmv }}</td>
+          <td class="suave">{{ v.telefone || '—' }}</td>
+          <td class="suave">{{ v.email }}</td>
+          <td>
+            @if (v.especialidade) {
+              <span class="selo">{{ v.especialidade }}</span>
+            } @else {
+              <span class="suave">—</span>
+            }
+          </td>
+          <td class="col-acoes">
+            <button type="button" class="btn-link" (click)="editar(v)">Editar</button>
+            <button type="button" class="btn-link btn-link-perigo" (click)="excluir(v.id)">Excluir</button>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="6" class="vazio">Nenhum veterinário cadastrado.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

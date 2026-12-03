@@ -13,7 +13,7 @@ interface FormUsuario {
 @Component({
   selector: 'app-usuarios',
   imports: [FormsModule],
-  styleUrl: './usuarios.css',
+  styleUrls: ['../pagina-cadastro.css', './usuarios.css'],
   templateUrl: './usuarios.html',
 })
 export class Usuarios implements OnInit {

@@ -1,58 +1,65 @@
 <header class="header">
-  <div class="left-section">
-    <div class="breadcrumb">
-      <span>🏥 Clínica / Atendimento Clínico</span>
-    </div>
-  </div>
+  <nav class="breadcrumb" aria-label="Você está em">
+    @if (pagina().grupo) {
+      <span class="breadcrumb-grupo">{{ pagina().grupo }}</span>
+      <span class="breadcrumb-sep" aria-hidden="true">/</span>
+    }
+    <span class="breadcrumb-atual">{{ pagina().titulo }}</span>
+  </nav>
 
   <div class="right-section">
-    <!-- Seletor de Unidade -->
-    <div class="clinic-selector">
-      <span class="status-dot"></span>
-      <span> Clínica Salvador - Matriz </span>
-    </div>
+    @if (podeAgendar()) {
+      <button type="button" class="btn-primary" (click)="novoAgendamento()">
+        <app-icone nome="mais" [tamanho]="16" [traco]="2.2" />
+        Novo agendamento
+      </button>
+    }
 
-    <!-- Botão de Ação Primária -->
-    <button class="btn-primary"(click)="novoAgendamento()">+ Novo agendamento</button>
-
-    <!-- Notificações e Perfil -->
-    <div class="actions">
-      <button class="btn-icon" title="Notificações aos Tutores" (click)="abrirNotificacoes()">
-        🔔
+    @if (podeVerNotificacoes()) {
+      <button
+        type="button"
+        class="btn-icon"
+        title="Notificações aos tutores"
+        aria-label="Notificações aos tutores"
+        (click)="abrirNotificacoes()"
+      >
+        <app-icone nome="sino" [tamanho]="20" />
         @if (notificacaoService.totalPendentes() > 0) {
           <span class="notification-badge">{{ notificacaoService.totalPendentes() }}</span>
         }
       </button>
-      <button class="btn-icon">❓</button>
+    }
 
-      <div class="perfil">
-        <button
-          type="button"
-          class="avatar btn-avatar {{ classeAvatar(usuario()?.perfil) }}"
-          [class.aberto]="menuAberto()"
-          [attr.aria-expanded]="menuAberto()"
-          aria-haspopup="menu"
-          [attr.aria-label]="'Perfil de ' + (usuario()?.nome ?? '')"
-          [title]="usuario()?.nome ?? ''"
-          (click)="alternarMenu($event)"
-        >
-          {{ iniciais(usuario()?.nome) }}
-        </button>
+    <div class="perfil">
+      <button
+        type="button"
+        class="avatar btn-avatar {{ classeAvatar(usuario()?.perfil) }}"
+        [class.aberto]="menuAberto()"
+        [attr.aria-expanded]="menuAberto()"
+        aria-haspopup="menu"
+        [attr.aria-label]="'Perfil de ' + (usuario()?.nome ?? '')"
+        [title]="usuario()?.nome ?? ''"
+        (click)="alternarMenu($event)"
+      >
+        {{ iniciais(usuario()?.nome) }}
+      </button>
 
-        @if (menuAberto()) {
-          <div class="menu-perfil" role="menu" (click)="$event.stopPropagation()">
-            <div class="menu-topo">
-              <span class="avatar {{ classeAvatar(usuario()?.perfil) }}">{{ iniciais(usuario()?.nome) }}</span>
-              <div class="menu-dados">
-                <strong>{{ usuario()?.nome }}</strong>
-                <small>{{ usuario()?.email }}</small>
-              </div>
+      @if (menuAberto()) {
+        <div class="menu-perfil" role="menu" (click)="$event.stopPropagation()">
+          <div class="menu-topo">
+            <span class="avatar {{ classeAvatar(usuario()?.perfil) }}">{{ iniciais(usuario()?.nome) }}</span>
+            <div class="menu-dados">
+              <strong>{{ usuario()?.nome }}</strong>
+              <small>{{ usuario()?.email }}</small>
             </div>
-            <span class="selo-perfil {{ classeAvatar(usuario()?.perfil) }}">{{ rotuloPerfil(usuario()?.perfil) }}</span>
-            <button type="button" role="menuitem" class="menu-sair" (click)="sair()">Sair da conta</button>
           </div>
-        }
-      </div>
+          <span class="selo-perfil {{ classeAvatar(usuario()?.perfil) }}">{{ rotuloPerfil(usuario()?.perfil) }}</span>
+          <button type="button" role="menuitem" class="menu-sair" (click)="sair()">
+            <app-icone nome="sair" [tamanho]="16" />
+            Sair da conta
+          </button>
+        </div>
+      }
     </div>
   </div>
 </header>

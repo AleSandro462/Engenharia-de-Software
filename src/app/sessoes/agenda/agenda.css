@@ -1,6 +1,6 @@
 :host {
   display: block;
-  padding: 0 24px 24px;
+  padding: 1.75rem 24px 24px;
   --verde: var(--primary, #0d7a5f);
   --borda: var(--border-color, #e5e7eb);
   --muted: var(--text-muted, #6b7280);

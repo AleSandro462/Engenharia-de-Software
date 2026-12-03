@@ -1,3 +1,4 @@
 .main-content {
-  margin-left: 256px;
+  margin-left: 240px;
+  min-height: 100vh;
 }

@@ -1,71 +1,21 @@
-:host {
-  display: block;
-  padding: 24px;
+/* O visual base vem de ../pagina-cadastro.css */
+.busca {
+  max-width: 360px;
+  margin-bottom: 0.75rem;
 }
-
-table { width: 100%; border-collapse: collapse; }
-th, td { text-align: left; padding: 10px; border-bottom: 1px solid #ddd; }
-
-.card {
-  background: #fff;
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
-  padding: 24px;
-  margin-bottom: 24px;
-}
-
-.card h3 {
-  margin: 0 0 16px;
-  font-size: 16px;
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 16px;
-}
-
-.campo {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.campo label {
-  font-size: 14px;
-  font-weight: 600;
-  color: #374151;
-}
-
-.dica {
-  margin: 16px 0 0;
-  font-size: 13px;
-  color: #6b7280;
-}
-
-.acoes {
-  display: flex;
-  gap: 8px;
-  margin-top: 20px;
-}
-
-.msg.erro { color: #b91c1c; }
-.msg.sucesso { color: #15803d; }
-
-.busca { margin-bottom: 12px; }
-.busca input { width: 100%; max-width: 360px; }
 
 .voce {
-  margin-left: 4px;
-  font-size: 12px;
-  color: #6b7280;
+  margin-left: 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #94a3b8;
 }
 
 .perfil {
   display: inline-block;
-  padding: 2px 10px;
+  padding: 0.15rem 0.65rem;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 0.78rem;
   font-weight: 600;
   background: #f3f4f6;
   color: #374151;

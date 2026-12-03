@@ -1,91 +1,23 @@
 <aside class="sidebar">
-  <!-- Logo VetCare PRO -->
-  <div class="logo">
-    <span class="logo-icon"><img src="icons8-pegada-de-gato-50.png" alt="logo pegada"></span>
-    <span class="logo-text">VetCare</span>
-  </div>
+  <a class="logo" [routerLink]="authService.rotaInicial()">
+    <span class="logo-marca"><app-icone nome="pata" [tamanho]="18" [traco]="2" /></span>
+    <span class="logo-texto">VetCare</span>
+  </a>
 
-  <!-- Menu de Navegação -->
-  <nav class="menu">
-    @if (authService.podeAcessar('dashboard')) {
-      <a routerLink="/dashboard" routerLinkActive="active" class="menu-item">
-        <span class="icon"><img src="icons8-macbook-de-desempenho-20.png" alt="dashboard"></span>
-        <span>Dashboard</span>
-      </a>
-    }
-
-    @if (authService.podeAcessar('agenda')) {
-      <a routerLink="/agenda" routerLinkActive="active" class="menu-item">
-        <span class="icon"><img src="icons8-calendário-de-folgas-20.png" alt="calendário"></span>
-        <span>Agenda</span>
-      </a>
-    }
-
-    @if (authService.podeAcessar('tutores')) {
-      <a routerLink="/tutores" routerLinkActive="active" class="menu-item">
-        <span class="icon"><img src="icons8-bicho-de-estimação-20.png" alt="pegada"></span>
-        <span>Tutores e Animais</span>
-      </a>
-    }
-
-    @if (authService.podeAcessar('veterinarios')) {
-      <a routerLink="/veterinarios" routerLinkActive="active" class="menu-item">
-        <span class="icon">🩺</span>
-        <span>Veterinários</span>
-      </a>
-    }
-
-    @if (authService.podeAcessar('atendimentos')) {
-      <a routerLink="/atendimentos" routerLinkActive="active" class="menu-item">
-        <span class="icon"><img src="icons8-estetoscópio-20.png" alt=""></span>
-        <span>Atendimentos</span>
-      </a>
-    }
-
-    @if (authService.podeAcessar('prontuarios')) {
-      <a routerLink="/prontuarios" routerLinkActive="active" class="menu-item">
-        <span class="icon">📋</span>
-        <span>Prontuários</span>
-      </a>
-    }
-
-    @if (authService.podeAcessar('vacinacao')) {
-      <a routerLink="/vacinacao" routerLinkActive="active" class="menu-item">
-        <span class="icon">💉</span>
-        <span>Vacinação</span>
-      </a>
-    }
-
-    @if (authService.podeAcessar('financeiro')) {
-      <a routerLink="/financeiro" routerLinkActive="active" class="menu-item">
-        <span class="icon">💰</span>
-        <span>Financeiro</span>
-      </a>
-    }
-
-@if (authService.podeAcessar('notificacoes')) {
-    <a routerLink="/notificacoes" routerLinkActive="active" class="menu-item">
-      <span class="icon">🔔</span>
-      <span>Notificações</span>
-    </a>
-  }
-
-  @if (authService.podeAcessar('relatorios')) {
-    <a routerLink="/relatorios" routerLinkActive="active" class="menu-item">
-      <span class="icon">📊</span>
-      <span>Relatórios</span>
-    </a>
-  }
-
-    @if (authService.podeAcessar('usuarios')) {
-      <a routerLink="/usuarios" routerLinkActive="active" class="menu-item">
-        <span class="icon">👤</span>
-        <span>Usuários</span>
-      </a>
+  <nav class="menu" aria-label="Menu principal">
+    @for (g of grupos(); track g.titulo) {
+      @if (g.titulo) {
+        <p class="menu-grupo">{{ g.titulo }}</p>
+      }
+      @for (item of g.itens; track item.secao) {
+        <a [routerLink]="'/' + item.secao" routerLinkActive="active" class="menu-item">
+          <app-icone [nome]="item.icone" />
+          <span>{{ item.rotulo }}</span>
+        </a>
+      }
     }
   </nav>
 
-  <!-- Card do Perfil no Rodapé da Sidebar -->
   <div class="user-card">
     <span class="avatar {{ classeAvatar(authService.usuarioLogado()?.perfil) }}" aria-hidden="true">
       {{ iniciais(authService.usuarioLogado()?.nome) }}
@@ -94,6 +26,8 @@
       <strong [title]="authService.usuarioLogado()?.nome ?? ''">{{ authService.usuarioLogado()?.nome }}</strong>
       <small>{{ rotuloPerfil(authService.usuarioLogado()?.perfil) }}</small>
     </div>
-    <button type="button" class="btn-logout" title="Sair" aria-label="Sair" (click)="sair()">➔</button>
+    <button type="button" class="btn-logout" title="Sair" aria-label="Sair" (click)="sair()">
+      <app-icone nome="sair" [tamanho]="17" />
+    </button>
   </div>
 </aside>

@@ -7,10 +7,11 @@ import {
   NotificacaoOut,
   NotificacaoService,
 } from '../../services/notificacao';
+import { Icone } from '../../layout/icone/icone';
 
 @Component({
   selector: 'app-notificacoes',
-  imports: [FormsModule, DatePipe],
+  imports: [FormsModule, DatePipe, Icone],
   styleUrl: './notificacoes.css',
   templateUrl: './notificacoes.html',
 })
