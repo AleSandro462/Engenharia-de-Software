@@ -91,6 +91,8 @@
                 type="button"
                 class="card-consulta status-{{ card.consulta.status }}"
                 [class.ativo]="card.consulta.id === selecionadaId()"
+                [class.compacto]="card.compacto"
+                [title]="resumoCard(card.consulta)"
                 [style.top.px]="card.top"
                 [style.height.px]="card.height"
                 [style.left.%]="card.left"
@@ -98,7 +100,11 @@
                 (click)="selecionar(card.consulta)"
               >
                 <strong class="card-animal">{{ card.consulta.animal_nome }}</strong>
-                <span class="card-hora">{{ hhmm(card.consulta.hora_inicio) }} · {{ statusInfo[card.consulta.status].rotulo }}</span>
+                @if (card.compacto) {
+                  <span class="card-hora">{{ hhmm(card.consulta.hora_inicio) }}</span>
+                } @else {
+                  <span class="card-hora">{{ hhmm(card.consulta.hora_inicio) }} · {{ statusInfo[card.consulta.status].rotulo }}</span>
+                }
                 @if (card.height >= 64) {
                   <span class="card-vet">{{ nomeVeterinario(card.consulta.veterinario_id) }}</span>
                 }

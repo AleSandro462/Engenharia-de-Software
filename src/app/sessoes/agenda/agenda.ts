@@ -456,24 +456,70 @@ export class Agenda implements OnInit {
   }
 
   // Lado a lado quando há consultas de veterinários diferentes no mesmo horário.
-  private posicionar(lista: Consulta[]) {
-    const ordenada = [...lista].sort((a, b) => minutos(a.hora_inicio) - minutos(b.hora_inicio));
-    const fimDaFaixa: number[] = [];
-    const itens = ordenada.map((c) => {
+  // A divisão vale só para o grupo de consultas que se sobrepõem: uma consulta
+  // sozinha em outro horário do dia continua com a largura inteira.
+  posicionar(lista: Consulta[]) {
+    type Item = { c: Consulta; ini: number; fim: number; faixa: number };
+    const ordenada = [...lista].sort(
+      (a, b) => minutos(a.hora_inicio) - minutos(b.hora_inicio) || b.duracao_min - a.duracao_min,
+    );
+
+    // Grupos de consultas que se sobrepõem, direta ou indiretamente
+    const grupos: Item[][] = [];
+    let fimDoGrupo = -1;
+    for (const c of ordenada) {
       const ini = minutos(c.hora_inicio);
-      let faixa = fimDaFaixa.findIndex((fim) => fim <= ini);
-      if (faixa === -1) faixa = fimDaFaixa.length;
-      fimDaFaixa[faixa] = ini + c.duracao_min;
-      return { c, ini, faixa };
+      const item = { c, ini, fim: ini + c.duracao_min, faixa: 0 };
+      if (ini < fimDoGrupo) {
+        grupos[grupos.length - 1].push(item);
+        fimDoGrupo = Math.max(fimDoGrupo, item.fim);
+      } else {
+        grupos.push([item]);
+        fimDoGrupo = item.fim;
+      }
+    }
+
+    return grupos.flatMap((grupo) => {
+      const fimDaFaixa: number[] = [];
+      for (const item of grupo) {
+        item.faixa = fimDaFaixa.findIndex((fim) => fim <= item.ini);
+        if (item.faixa === -1) item.faixa = fimDaFaixa.length;
+        fimDaFaixa[item.faixa] = item.fim;
+      }
+      const total = fimDaFaixa.length;
+      const sobrepoe = (a: Item, b: Item) => a.ini < b.fim && b.ini < a.fim;
+
+      return grupo.map((item) => {
+        // Ocupa também as faixas da direita que estiverem livres no seu horário
+        let span = 1;
+        while (
+          item.faixa + span < total &&
+          !grupo.some((o) => o.faixa === item.faixa + span && sobrepoe(o, item))
+        ) {
+          span++;
+        }
+        const height = Math.max((item.c.duracao_min / 60) * PX_HORA, 30);
+        return {
+          consulta: item.c,
+          top: ((item.ini - HORA_INICIO * 60) / 60) * PX_HORA,
+          height,
+          left: (item.faixa / total) * 100,
+          width: (span / total) * 100,
+          // Sem altura para duas linhas: nome e horário na mesma linha
+          compacto: height < 44,
+        };
+      });
     });
-    const total = Math.max(fimDaFaixa.length, 1);
-    return itens.map(({ c, ini, faixa }) => ({
-      consulta: c,
-      top: ((ini - HORA_INICIO * 60) / 60) * PX_HORA,
-      height: Math.max((c.duracao_min / 60) * PX_HORA, 30),
-      left: (faixa / total) * 100,
-      width: 100 / total,
-    }));
+  }
+
+  resumoCard(c: Consulta): string {
+    return [
+      c.animal_nome,
+      `${hhmm(c.hora_inicio)}–${this.fimConsulta(c)}`,
+      c.tipo,
+      STATUS_INFO[c.status].rotulo,
+      this.nomeVeterinario(c.veterinario_id),
+    ].join(' · ');
   }
 
   // ---------- REQ 07: agendar ----------

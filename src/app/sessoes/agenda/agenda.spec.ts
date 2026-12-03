@@ -300,4 +300,23 @@ describe('Agenda', () => {
     component.setCampo('duracao_min', 30); // ainda dá para ajustar
     expect(component.form().duracao_min).toBe(30);
   });
+
+  it('divide a largura só entre consultas que se sobrepõem', () => {
+    const base = component.consultas()[0];
+    const nova = (id: number, hora: string, duracao_min: number) => ({ ...base, id, hora_inicio: hora, duracao_min });
+    const cards = component.posicionar([
+      nova(1, '08:00', 20), // sozinha
+      nova(2, '10:00', 90), // sobrepõe 3 e 4
+      nova(3, '10:00', 30),
+      nova(4, '11:00', 30),
+    ]);
+    const porId = (id: number) => cards.find((c) => c.consulta.id === id)!;
+
+    expect(porId(1).width).toBe(100);
+    expect(porId(1).compacto).toBe(true);
+    expect(porId(2).width).toBe(50);
+    expect(porId(3).left).toBe(50);
+    expect(porId(4).left).toBe(50);
+    expect(porId(2).compacto).toBe(false);
+  });
 });

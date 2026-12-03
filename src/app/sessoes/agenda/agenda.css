@@ -92,6 +92,9 @@ h1, h2, h3, p { margin: 0; }
 .card-consulta.ativo { outline: 2px solid var(--verde); outline-offset: 0; z-index: 2; }
 .card-animal { font-size: 0.85rem; color: var(--text-main, #1f2937); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .card-hora, .card-vet { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.compacto { flex-direction: row; align-items: center; gap: 0.35rem; padding: 0 0.4rem; }
+.compacto > * { min-width: 0; flex-shrink: 100; }
+.compacto > :first-child { flex-shrink: 1; }
 .card-consulta.status-cancelada .card-animal { text-decoration: line-through; color: var(--muted); }
 
 .status-aguardando { background: var(--bg-aguardando); border-color: #fcd34d; color: var(--c-aguardando); }
