@@ -3,13 +3,6 @@
     <div class="breadcrumb">
       <span>🏥 Clínica / Atendimento Clínico</span>
     </div>
-
-    <!-- Barra de Pesquisa -->
-    <div class="search-box">
-      <span class="search-icon">🔍</span>
-      <input type="text" placeholder="Buscar pet, tutor, CPF ou pessoa">
-      <kbd>></kbd>
-    </div>
   </div>
 
   <div class="right-section">
@@ -31,8 +24,35 @@
         }
       </button>
       <button class="btn-icon">❓</button>
-      <!-- Imagem apenas para aparecer como ícone. Mudar depois-->
-      <img src="https://i.pravatar.cc/100?img=12" alt="Avatar" class="header-avatar">
+
+      <div class="perfil">
+        <button
+          type="button"
+          class="avatar btn-avatar {{ classeAvatar(usuario()?.perfil) }}"
+          [class.aberto]="menuAberto()"
+          [attr.aria-expanded]="menuAberto()"
+          aria-haspopup="menu"
+          [attr.aria-label]="'Perfil de ' + (usuario()?.nome ?? '')"
+          [title]="usuario()?.nome ?? ''"
+          (click)="alternarMenu($event)"
+        >
+          {{ iniciais(usuario()?.nome) }}
+        </button>
+
+        @if (menuAberto()) {
+          <div class="menu-perfil" role="menu" (click)="$event.stopPropagation()">
+            <div class="menu-topo">
+              <span class="avatar {{ classeAvatar(usuario()?.perfil) }}">{{ iniciais(usuario()?.nome) }}</span>
+              <div class="menu-dados">
+                <strong>{{ usuario()?.nome }}</strong>
+                <small>{{ usuario()?.email }}</small>
+              </div>
+            </div>
+            <span class="selo-perfil {{ classeAvatar(usuario()?.perfil) }}">{{ rotuloPerfil(usuario()?.perfil) }}</span>
+            <button type="button" role="menuitem" class="menu-sair" (click)="sair()">Sair da conta</button>
+          </div>
+        }
+      </div>
     </div>
   </div>
 </header>

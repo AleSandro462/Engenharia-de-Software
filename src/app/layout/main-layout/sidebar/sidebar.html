@@ -87,9 +87,12 @@
 
   <!-- Card do Perfil no Rodapé da Sidebar -->
   <div class="user-card">
-    <img src="https://i.pravatar.cc/100?img=12" alt="Foto Doutor" class="user-avatar">
+    <span class="avatar {{ classeAvatar(authService.usuarioLogado()?.perfil) }}" aria-hidden="true">
+      {{ iniciais(authService.usuarioLogado()?.nome) }}
+    </span>
     <div class="user-info">
-      <strong>{{ authService.usuarioLogado()?.nome }} - {{ authService.usuarioLogado()?.perfil}}</strong>
+      <strong [title]="authService.usuarioLogado()?.nome ?? ''">{{ authService.usuarioLogado()?.nome }}</strong>
+      <small>{{ rotuloPerfil(authService.usuarioLogado()?.perfil) }}</small>
     </div>
     <button type="button" class="btn-logout" title="Sair" aria-label="Sair" (click)="sair()">➔</button>
   </div>

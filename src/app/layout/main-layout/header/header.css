@@ -23,36 +23,6 @@
   color: var(--text-muted);
 }
 
-/* Search Box */
-.search-box {
-  display: flex;
-  align-items: center;
-  background-color: #ffffff;
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  padding: 6px 12px;
-  width: 280px;
-  min-width: 140px;
-  flex-shrink: 1;
-}
-
-.search-box input {
-  border: none;
-  outline: none;
-  width: 100%;
-  font-size: 13px;
-  margin: 0 8px;
-}
-
-.search-box kbd {
-  background-color: #f3f4f6;
-  border: 1px solid #d1d5db;
-  border-radius: 4px;
-  padding: 2px 4px;
-  font-size: 10px;
-  color: var(--text-muted);
-}
-
 /* Seletor de Clínica */
 .clinic-selector {
   display: flex;
@@ -119,10 +89,94 @@
   padding: 2px 5px;
 }
 
-.header-avatar {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
+/* Avatar e menu do perfil */
+.perfil {
+  position: relative;
+}
+
+.btn-avatar {
+  border: 2px solid transparent;
+  padding: 0;
+  font-family: inherit;
+  cursor: pointer;
+  transition: box-shadow 0.15s, border-color 0.15s;
+}
+
+.btn-avatar:hover,
+.btn-avatar.aberto {
+  border-color: #ffffff;
+  box-shadow: 0 0 0 2px var(--primary);
+}
+
+.menu-perfil {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 50;
+  width: 260px;
+  padding: 14px;
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
+}
+
+.menu-topo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.menu-dados {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.menu-dados strong {
+  font-size: 13px;
+  color: var(--text-main);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menu-dados small {
+  font-size: 12px;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.selo-perfil {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.menu-sair {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 8px 10px;
+  border: none;
+  border-top: 1px solid var(--border-color);
+  border-radius: 0 0 6px 6px;
+  background: none;
+  text-align: left;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: #b91c1c;
+  cursor: pointer;
+}
+
+.menu-sair:hover {
+  background: #fef2f2;
 }
 .quadrado {
   position: fixed;

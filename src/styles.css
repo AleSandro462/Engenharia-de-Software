@@ -15,3 +15,21 @@ body {
   background-color: var(--bg-app);
   color: var(--text-main);
 }
+/* Avatar do usuário logado (header e sidebar): iniciais com a cor do perfil */
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  user-select: none;
+}
+.avatar-veterinario { background: #d1fae5; color: #047857; }
+.avatar-recepcionista { background: #dbeafe; color: #1d4ed8; }
+.avatar-administrador { background: #ede9fe; color: #6d28d9; }
+.avatar-padrao { background: #e5e7eb; color: #374151; }
