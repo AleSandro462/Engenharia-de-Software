@@ -1,12 +1,31 @@
 <div class="pagina-container">
   <div class="topo">
     <div>
-      <h2>Atendimentos Clínicos</h2>
-      <p class="subtitulo">Fila de pacientes aguardando consulta ou procedimento</p>
+      <p class="sobretitulo">{{ dataPorExtenso() }}</p>
+      @if (authService.ehVeterinario()) {
+        <h2>Meus atendimentos</h2>
+        <p class="subtitulo">
+          {{ authService.usuarioLogado()?.nome }}
+          @if (fila()?.veterinario?.especialidade) { · {{ fila()?.veterinario?.especialidade }} }
+        </p>
+      } @else {
+        <h2>Atendimentos clínicos</h2>
+        <p class="subtitulo">Consultas em aberto de todos os veterinários da clínica</p>
+      }
     </div>
-    <button type="button" class="btn-secundario" (click)="carregarFila()" [disabled]="carregando()">
-      {{ carregando() ? 'Atualizando...' : 'Atualizar Fila' }}
-    </button>
+    <div class="topo-acoes">
+      @if (authService.ehVeterinario()) {
+        <div class="abas" role="group" aria-label="Quais consultas mostrar">
+          <button type="button" class="aba" [class.ativa]="!verTodos()" [attr.aria-pressed]="!verTodos()"
+                  (click)="mudarEscopo(false)">Minhas consultas</button>
+          <button type="button" class="aba" [class.ativa]="verTodos()" [attr.aria-pressed]="verTodos()"
+                  (click)="mudarEscopo(true)">Todos os veterinários</button>
+        </div>
+      }
+      <button type="button" class="btn-secundario" (click)="carregarFila()" [disabled]="carregando()">
+        {{ carregando() ? 'Atualizando...' : 'Atualizar' }}
+      </button>
+    </div>
   </div>
 
   @if (erro()) {
@@ -131,49 +150,163 @@
     }
   }
 
-  <!-- CARD DA TABELA DE FILA DE ESPERA -->
-  <div class="card tabela-card">
-    @if (carregando()) {
-      <div class="estado-vazio">Carregando fila de atendimentos...</div>
-    } @else {
-      <table class="tabela-vetcare">
-        <thead>
-          <tr>
-            <th>Data</th>
-            <th>Horário</th>
-            <th>Tipo</th>
-            <th>Paciente</th>
-            <th>Tutor</th>
-            <th class="col-acao">Ação</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (c of consultas(); track c.id) {
-            <tr [class.linha-ativa]="consultaSelecionada()?.id === c.id">
-              <td>{{ c.data | date:'dd/MM/yyyy' }}</td>
-              <td><strong>{{ c.hora_inicio.slice(0, 5) }}</strong></td>
-              <td><span class="badge badge-tipo">{{ c.tipo }}</span></td>
-              <td><strong>{{ c.animal_nome || 'ID #' + c.animal_id }}</strong></td>
-              <td class="texto-suave">{{ c.tutor_nome || 'ID #' + c.tutor_id }}</td>
-              <td class="col-acao">
-                @if (authService.ehVeterinario()) {
-                  <button type="button" class="btn-primario btn-sm" (click)="iniciarAtendimento(c)">
-                    Atender
-                  </button>
-                } @else {
-                  <span class="texto-suave">Somente veterinário</span>
+  <!-- FILA: HOJE / PENDENTES / PRÓXIMOS DIAS -->
+  @if (semVinculo()) {
+    <div class="card aviso-vinculo">
+      <h3>Seu usuário não está ligado a um cadastro de veterinário</h3>
+      <p>
+        A fila mostra só as consultas agendadas para você, e o vínculo é feito pelo e-mail.
+        Peça à recepção ou ao administrador para cadastrar um veterinário com o e-mail
+        <strong>{{ authService.usuarioLogado()?.email }}</strong>.
+      </p>
+    </div>
+  } @else {
+    <div class="barra-filtros">
+      <div class="abas" role="tablist">
+        <button type="button" role="tab" class="aba" [class.ativa]="aba() === 'hoje'"
+                [attr.aria-selected]="aba() === 'hoje'" (click)="escolherAba('hoje')">
+          Hoje <span class="contador">{{ doDia().length }}</span>
+        </button>
+        <button type="button" role="tab" class="aba" [class.ativa]="aba() === 'atrasadas'"
+                [attr.aria-selected]="aba() === 'atrasadas'" (click)="escolherAba('atrasadas')">
+          Pendentes
+          <span class="contador" [class.contador-alerta]="atrasadas().length > 0">{{ atrasadas().length }}</span>
+        </button>
+        <button type="button" role="tab" class="aba" [class.ativa]="aba() === 'proximas'"
+                [attr.aria-selected]="aba() === 'proximas'" (click)="escolherAba('proximas')">
+          Próximos dias <span class="contador">{{ proximas().length }}</span>
+        </button>
+      </div>
+      <input
+        type="search"
+        class="busca"
+        [placeholder]="fila()?.somente_proprias ? 'Filtrar por pet, tutor ou tipo' : 'Filtrar por pet, tutor, tipo ou veterinário'"
+        [ngModel]="busca()"
+        (ngModelChange)="busca.set($event)"
+      />
+    </div>
+
+    <div class="card lista-card">
+      @if (carregando() && !fila()) {
+        <div class="estado-vazio">Carregando sua fila...</div>
+      } @else {
+        @switch (aba()) {
+          @case ('hoje') {
+            @if (doDia().length) {
+              <ul class="lista">
+                @for (c of doDia(); track c.id) {
+                  <ng-container *ngTemplateOutlet="linha; context: { $implicit: c, modo: 'hoje' }" />
                 }
-              </td>
-            </tr>
-          } @empty {
-            <tr>
-              <td colspan="6" class="estado-vazio">
-                Nenhuma consulta aguardando atendimento no momento.
-              </td>
-            </tr>
+              </ul>
+            } @else {
+              <div class="estado-vazio">
+                <p>{{ busca() ? 'Nenhuma consulta de hoje corresponde ao filtro.' : 'Nenhum paciente agendado para hoje.' }}</p>
+                @if (!busca() && atrasadas().length) {
+                  <button type="button" class="btn-link" (click)="escolherAba('atrasadas')">
+                    Ver {{ atrasadas().length }} pendente(s) de dias anteriores
+                  </button>
+                } @else if (!busca() && proximas().length) {
+                  <button type="button" class="btn-link" (click)="escolherAba('proximas')">Ver próximos dias</button>
+                }
+              </div>
+            }
           }
-        </tbody>
-      </table>
-    }
-  </div>
+          @case ('atrasadas') {
+            @if (atrasadas().length) {
+              <p class="nota nota-alerta">
+                Consultas de dias anteriores que ficaram sem atendimento registrado. Registre o atendimento
+                ou peça à recepção para cancelá-las.
+              </p>
+              <ul class="lista">
+                @for (c of atrasadas(); track c.id) {
+                  <ng-container *ngTemplateOutlet="linha; context: { $implicit: c, modo: 'atrasadas' }" />
+                }
+              </ul>
+            } @else {
+              <div class="estado-vazio">
+                <p>{{ busca() ? 'Nenhuma pendência corresponde ao filtro.' : 'Nenhuma consulta pendente. Tudo em dia!' }}</p>
+              </div>
+            }
+          }
+          @case ('proximas') {
+            @if (proximasPorDia().length) {
+              <p class="nota">O botão de atendimento fica disponível no dia da consulta.</p>
+              @for (g of proximasPorDia(); track g.data) {
+                <h4 class="titulo-dia">{{ g.titulo }} <span>{{ g.consultas.length }}</span></h4>
+                <ul class="lista">
+                  @for (c of g.consultas; track c.id) {
+                    <ng-container *ngTemplateOutlet="linha; context: { $implicit: c, modo: 'proximas' }" />
+                  }
+                </ul>
+              }
+            } @else {
+              <div class="estado-vazio">
+                <p>{{ busca() ? 'Nenhuma consulta futura corresponde ao filtro.' : 'Nenhuma consulta agendada para os próximos dias.' }}</p>
+              </div>
+            }
+          }
+        }
+      }
+    </div>
+  }
 </div>
+
+<ng-template #linha let-c let-modo="modo">
+  <li
+    class="consulta"
+    [class.selecionada]="consultaSelecionada()?.id === c.id"
+    [class.destaque]="modo === 'hoje' && proximoPaciente()?.id === c.id"
+    [class.de-colega]="authService.ehVeterinario() && !ehMinha(c)"
+  >
+    <div class="consulta-hora">
+      <strong>{{ c.hora_inicio.slice(0, 5) }}</strong>
+      @if (c.duracao_min) {
+        <span>{{ c.duracao_min }} min</span>
+      }
+    </div>
+
+    <div class="consulta-corpo">
+      <div class="consulta-titulo">
+        <span class="paciente">{{ c.animal_nome || 'Animal #' + c.animal_id }}</span>
+        <span class="badge badge-tipo">{{ c.tipo }}</span>
+        @if (modo === 'hoje' && proximoPaciente()?.id === c.id) {
+          <span class="tag tag-proximo">Próximo paciente</span>
+        }
+        @if (modo === 'atrasadas') {
+          <span class="tag tag-atraso">{{ c.data | date: 'dd/MM' }} · {{ diasDeAtraso(c) }}</span>
+        }
+        @if (c.status === 'em_atendimento') {
+          <span class="tag tag-andamento">Em atendimento</span>
+        }
+      </div>
+      <div class="consulta-meta">
+        @if (descricaoAnimal(c)) {
+          <span>{{ descricaoAnimal(c) }}</span>
+        }
+        <span>Tutor: {{ c.tutor_nome || 'ID #' + c.tutor_id }}</span>
+        @if (!fila()?.somente_proprias) {
+          @if (ehMinha(c)) {
+            <span class="vet-voce">Com você</span>
+          } @else {
+            <span>{{ c.veterinario_nome || 'Veterinário #' + c.veterinario_id }}</span>
+          }
+        }
+      </div>
+      @if (c.observacoes) {
+        <p class="consulta-obs">{{ c.observacoes }}</p>
+      }
+    </div>
+
+    <div class="consulta-acao">
+      @if (podeAtender(c)) {
+        @if (consultaSelecionada()?.id === c.id) {
+          <span class="status-pill status-atendendo">Em registro</span>
+        } @else {
+          <button type="button" class="btn-primario btn-sm" (click)="iniciarAtendimento(c)">Atender</button>
+        }
+      } @else {
+        <span class="status-pill">{{ rotuloStatus(c.status) }}</span>
+      }
+    </div>
+  </li>
+</ng-template>

@@ -11,10 +11,20 @@ export interface ConsultaPendente {
   animal_id: number;
   tutor_id: number;
   veterinario_id: number;
-  // Caso seu ConsultaOut já traga os nomes aninhados ou diretos:
+  duracao_min?: number;
+  observacoes?: string | null;
   animal_nome?: string;
   tutor_nome?: string;
-  veterinario_nome?: string;
+  veterinario_nome?: string | null;
+  animal_especie?: string | null;
+  animal_raca?: string | null;
+}
+
+/** Resposta de GET /atendimentos/fila. Para o veterinário, só as consultas dele. */
+export interface FilaAtendimento {
+  veterinario: { id: number; nome: string; especialidade?: string | null } | null;
+  somente_proprias: boolean;
+  consultas: ConsultaPendente[];
 }
 
 export interface AtendimentoCreate {
@@ -31,8 +41,10 @@ export class AtendimentoService {
   private http = inject(HttpClient);
   private apiUrl = 'http://127.0.0.1:8000'; // Ajuste se usar environment.apiUrl
 
-  listarConsultasAguardando(): Observable<ConsultaPendente[]> {
-    return this.http.get<ConsultaPendente[]>(`${this.apiUrl}/consultas/?status=aguardando`);
+  /** Consultas em aberto do usuário logado (o back-end aplica o filtro por veterinário). */
+  carregarFila(todos = false): Observable<FilaAtendimento> {
+    const filtro = todos ? '?todos=true' : '';
+    return this.http.get<FilaAtendimento>(`${this.apiUrl}/atendimentos/fila${filtro}`);
   }
 
   confirmarAtendimento(dados: AtendimentoCreate): Observable<any> {
